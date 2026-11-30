@@ -18,6 +18,8 @@ from pages14 import build_pages14
 from pages15 import build_pages15, PATH as SURAH_PAGE, INDEXED as SURAH_INDEXED
 from pages16 import build_pages16
 from pages17 import build_pages17
+# Cloudflare serves foo.html at /foo (foo.html answers 307), so canonical/sitemap use the extensionless URL
+def clean(path): return path[:-5] if path == "dasar-privasi.html" else path
 from pages18 import build_pages18
 from pages19 import build_pages19
 from pages20 import build_pages20
@@ -307,7 +309,7 @@ def peta_laman(pages):
     for k, n, _ in PETA_GROUPS:
         if not groups[k]:
             continue
-        lis = "".join(f'<li><a href="/{p["path"]}">{e(p["ogtitle"])}</a></li>' for p in groups[k])
+        lis = "".join(f'<li><a href="/{clean(p["path"])}">{e(p["ogtitle"])}</a></li>' for p in groups[k])
         note = (f'<p>Serta {maksud} halaman maksud nama, dipautkan dari setiap halaman huruf di atas.</p>' if k == "nama" and maksud else "")
         secs += f'<section aria-labelledby="{k}"><h2 id="{k}">{e(n)}</h2><ul class="pl">{lis}</ul>{note}</section>'
     total = sum(len(v) for v in groups.values()) + 1
@@ -329,7 +331,7 @@ def peta_laman(pages):
 PAGES.append(peta_laman(PAGES))
 OUTPUTS = {"": PAGE}
 for pg in PAGES:
-    url = SITE + pg["path"]
+    url = SITE + clean(pg["path"])
     slug = pg.get("og") or pg["path"].strip("/").replace(".html", "")
     ogp = og.card(slug, *pg.get("ogcard", (pg["ogtitle"], pg["desc"]))) if not pg.get("noindex") else None
     ogimg = SITE + ogp if ogp else OGIMG
@@ -364,7 +366,7 @@ os.makedirs(SOLAT_DIR, exist_ok=True)
 open(f"{SOLAT_DIR}/index.json", "w", newline="\n").write(json.dumps(sorted(f[:-5] for f in os.listdir(SOLAT_DIR) if re.fullmatch(r"[A-Z]{3}\d{2}-\d{4}\.json", f))))
 
 # site search index for the header search (fetched on first open): every indexed page + 114 surah
-SEARCH = [[p["ogtitle"], "/" + p["path"], p["desc"][:120], normk(" ".join([p["title"], p["desc"], " ".join(p.get("about", []))]))]
+SEARCH = [[p["ogtitle"], "/" + clean(p["path"]), p["desc"][:120], normk(" ".join([p["title"], p["desc"], " ".join(p.get("about", []))]))]
           for p in PAGES if not p.get("noindex") and p["path"] != "dasar-privasi.html"]
 SEARCH = [["Baca Al-Quran Online (114 surah)", "/#surah", "Teks Arab, Rumi, terjemahan Melayu dan audio 5 qari.", normk("al-quran quran baca mushaf surah audio qari terjemahan")]] + SEARCH
 SEARCH += [[f"Surah {S[n][1]} ({n})", f"/#surah-{n}", f"{S[n][2]} · {AYAT[n]} ayat · Juz {S[n][3]}", normk(f"surah {n} {S[n][1]} {S[n][1].replace('-', '')} {S[n][2]} {S[n][0]} {ALIAS.get(n, '')}")] for n in range(1, 115)]
@@ -372,7 +374,7 @@ open(f"{REPO}/assets/data/cari.json", "w", encoding="utf8", newline="\n").write(
 
 # ---- supporting files ----
 # pages whose canonical points elsewhere (the state berbuka pages -> www.ilmualam.com posts) stay out of the sitemap
-INDEXED = [("", TODAY)] + [(p["path"], p.get("modified", TODAY)) for p in PAGES if not p.get("noindex") and not p.get("canonical")]
+INDEXED = [("", TODAY)] + [(clean(p["path"]), p.get("modified", TODAY)) for p in PAGES if not p.get("noindex") and not p.get("canonical")]
 BOTS = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "Claude-User", "PerplexityBot", "Perplexity-User", "Google-Extended", "Applebot-Extended"]
 robots = f"# robots.txt for {SITE}\n# Everything is public. Search engines and AI answer engines are welcome.\n\nUser-agent: *\nAllow: /\n\n"
 robots += "".join(f"User-agent: {b}\nAllow: /\n\n" for b in BOTS) + f"Sitemap: {SITE}sitemap.xml\n"
@@ -383,8 +385,8 @@ open(f"{REPO}/sitemap.xml", "w", newline="\n").write(
  + "</urlset>\n")
 
 lines = [f"- [{S[n][1]} ({n}) – {S[n][2]}, {AYAT[n]} ayat]({URLS.get(n, SITE + '#surah-' + str(n))})" for n in range(1, 115)]
-tool_lines = [f"- [{p['title']}]({SITE}{p['path']}): {p['llms']}" for p in PAGES if p["kind"] in ("tool", "ref", "hub") and not p.get("noindex")]
-info_lines = [f"- [{p['title']}]({SITE}{p['path']}): {p['llms']}" for p in PAGES if p["kind"] == "info" and not p.get("noindex")]
+tool_lines = [f"- [{p['title']}]({SITE}{clean(p['path'])}): {p['llms']}" for p in PAGES if p["kind"] in ("tool", "ref", "hub") and not p.get("noindex")]
+info_lines = [f"- [{p['title']}]({SITE}{clean(p['path'])}): {p['llms']}" for p in PAGES if p["kind"] == "info" and not p.get("noindex")]
 open(f"{REPO}/llms.txt", "w", encoding="utf8", newline="\n").write(f"""# Al-Quran Online – Ilmu Alam
 
 > Pembaca Al-Quran online percuma dalam Bahasa Melayu: 114 surah (30 juzuk) dengan teks Arab, bacaan Rumi, terjemahan Bahasa Melayu dan audio murottal daripada 5 qari, serta alat jadual khatam, jadual hafazan, tasbih digital, carian ayat dan senarai 30 juzuk. Dikendalikan oleh The Ilmu Alam ({MAIN}).

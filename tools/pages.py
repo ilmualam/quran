@@ -748,7 +748,7 @@ def build_pages(ctx):
 </ol>
 
 <h2 id="dana">Pembiayaan & Iklan</h2>
-<p>Laman ini percuma. Kos penyelenggaraan mungkin ditampung oleh iklan Google AdSense. Iklan tidak sekali-kali dipaparkan di dalam paparan ayat Al-Quran, dan pengiklan tidak mempengaruhi kandungan. Lihat <a href="/dasar-privasi.html">Dasar Privasi</a> dan <a href="/terma-penggunaan/">Terma Penggunaan</a>.</p>
+<p>Laman ini percuma. Kos penyelenggaraan mungkin ditampung oleh iklan Google AdSense. Iklan tidak sekali-kali dipaparkan di dalam paparan ayat Al-Quran, dan pengiklan tidak mempengaruhi kandungan. Lihat <a href="/dasar-privasi">Dasar Privasi</a> dan <a href="/terma-penggunaan/">Terma Penggunaan</a>.</p>
 
 <h2 id="kod">Sumber Terbuka</h2>
 <p>Kod laman ini terbuka di <a href="https://github.com/ilmualam/quran" rel="noopener">GitHub</a>. Anda boleh menyemak cara data dipaparkan dan dikira.</p>
@@ -804,7 +804,7 @@ def build_pages(ctx):
 <div class="cf-f"><label for="cf-message">Mesej <span>(sertakan rujukan ayat atau pautan halaman jika berkaitan)</span></label><textarea id="cf-message" name="message" rows="6" required minlength="10" maxlength="5000"></textarea></div>
 <div class="cf-hp" aria-hidden="true"><label for="cf-website">Biarkan kosong</label><input id="cf-website" name="website" tabindex="-1" autocomplete="off"></div>
 <input type="hidden" name="t" value=""><input type="hidden" name="page" value="">
-<p class="cf-note">Nama dan e-mel anda hanya digunakan untuk membalas mesej ini. Ia tidak dikongsi dan tidak dimasukkan ke dalam senarai mel. Lihat <a href="/dasar-privasi.html">Dasar Privasi</a>.</p>
+<p class="cf-note">Nama dan e-mel anda hanya digunakan untuk membalas mesej ini. Ia tidak dikongsi dan tidak dimasukkan ke dalam senarai mel. Lihat <a href="/dasar-privasi">Dasar Privasi</a>.</p>
 <p><button class="btn3" type="submit">✉️ Hantar mesej</button></p>
 <p class="cf-status" role="status" aria-live="polite" data-status></p>
 <noscript><p class="cf-note">JavaScript dimatikan: borang tetap berfungsi, dan anda akan dibawa semula ke halaman ini selepas menghantar.</p></noscript>
@@ -850,7 +850,7 @@ def build_pages(ctx):
 <div class="box"><p><strong>Ringkasan:</strong> Laman ini percuma untuk kegunaan peribadi, pendidikan dan ibadah. Sentiasa rujuk mushaf bercetak yang disahkan untuk kepastian teks. Kandungan hukum ialah maklumat umum, bukan fatwa. Hasil kalkulator ialah panduan perancangan.</p></div>
 
 <h2 id="penerimaan">1. Penerimaan Terma</h2>
-<p>Dengan menggunakan laman ini, anda bersetuju dengan terma ini dan <a href="/dasar-privasi.html">Dasar Privasi</a> kami. Jika tidak bersetuju, sila hentikan penggunaan.</p>
+<p>Dengan menggunakan laman ini, anda bersetuju dengan terma ini dan <a href="/dasar-privasi">Dasar Privasi</a> kami. Jika tidak bersetuju, sila hentikan penggunaan.</p>
 
 <h2 id="penggunaan">2. Penggunaan Yang Dibenarkan</h2>
 <ul>
