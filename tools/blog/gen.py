@@ -54,7 +54,7 @@ CSS = """
 .{P}-btn{font:inherit;font-size:.82rem;font-weight:700;border:1px solid #bfe3c9;background:#effaf2;color:#0c3808;border-radius:8px;padding:6px 12px;cursor:pointer}
 .{P}-tw{overflow-x:auto;margin:0 0 1rem;border:1px solid #e1e8e3;border-radius:12px}
 .{P} table{border-collapse:collapse;width:100%;font-size:.9rem;min-width:520px}
-.{P} th{background:#0c3808;color:#fff;text-align:left;padding:9px 10px;font-weight:700}
+.{P} th{background:#0c3808;color:#fff!important;text-align:left;padding:9px 10px;font-weight:700}
 .{P} td{padding:9px 10px;border-top:1px solid #e1e8e3;vertical-align:top}
 .{P} tr:nth-child(even) td{background:#f8fbf9}
 .{P}-box{border-radius:12px;padding:12px 16px;margin:0 0 1rem;font-size:.95rem}
