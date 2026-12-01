@@ -1,11 +1,11 @@
-"""Publish NEW posts (batch5.NEW) on Blogger with a clean permalink: create the post with a short title (Blogger builds the URL from the
+"""Publish NEW posts (<batch>.NEW, default batch5) on Blogger with a clean permalink: create the post with a short title (Blogger builds the URL from the
 title at first publish), then PATCH the full title and body. If Blogger's URL differs from the one the build assumed (canonical, JSON-LD),
 the body is rebuilt with the real URL before the PATCH. Skips any slug already in out/new-applied.json.
-Run from the repo root: PYTHONPATH=tools python3 tools/blog/apply_new.py [--dry]"""
-import json, os, sys, urllib.parse
+Run from the repo root: PYTHONPATH=tools python3 tools/blog/apply_new.py [batch6] [--dry]"""
+import importlib, json, os, sys, urllib.parse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import apply_triage as A
-import batch5
+batch5 = importlib.import_module(next((a for a in sys.argv[1:] if a.startswith("batch")), "batch5"))
 from gen import build
 
 LOG = f"{A.HERE}/out/new-applied.json"
