@@ -1,9 +1,9 @@
 # Keeps assets/data/solat/ in sync with the official JAKIM timetable, then rebuilds the site so
-# /waktu-solat/, /waktu-berbuka-puasa/, /cari-masjid/ and their state/zone pages are pre-rendered with official times and current month facts. Next year's timetable is tried from October so the Ramadan pages switch to official times as soon as JAKIM publishes them. Runs monthly, on demand, and when the fetcher changes.
+# /waktu-solat/, /waktu-berbuka-puasa/, /cari-masjid/ and their state/zone pages are pre-rendered with official times and current month facts. Next year's timetable is tried from October so the Ramadan pages switch to official times as soon as JAKIM publishes them. Runs weekly, on demand, and when the fetcher changes.
 name: Prayer times (JAKIM)
 on:
   schedule:
-    - cron: "17 19 1 * *"   # 03:17 MYT on the 2nd of every month
+    - cron: "17 19 * * 0"   # 03:17 MYT every Monday: a zone JAKIM publishes late (e.g. Selangor's next-year timetable) goes official within a week
   workflow_dispatch:
     inputs:
       years:

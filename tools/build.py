@@ -38,8 +38,8 @@ DESC = "Baca Al-Quran online penuh 30 juzuk percuma: 114 surah dengan teks Arab,
 
 # ---- Google AdSense: paste the publisher ID and up to 3 ad-unit slot IDs, then rebuild ----
 # Empty client = no ad code at all. Ads are never placed inside the surah reader.
-ADS_CLIENT = ""  # e.g. "ca-pub-1234567890123456"
-ADS_SLOTS = ["", "", ""]  # after the surah list, after "Konteks Malaysia", after the FAQ
+ADS_CLIENT = "ca-pub-0182550701431501"
+ADS_SLOTS = ["9461174464", "3127379609", "8148092792"]  # quran-1, quran-2, quran-3: after the surah list, after "Konteks Malaysia", after the FAQ
 
 URLS = ARTICLES
 MISSING = [n for n in range(1, 115) if n not in URLS]
