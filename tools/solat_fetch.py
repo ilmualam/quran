@@ -3,7 +3,7 @@ assets/data/solat/<ZONE>-<YEAR>.json. Runs in GitHub Actions (.github/workflows/
 Source 1: www.e-solat.gov.my (JAKIM). Source 2: api.waktusolat.app (open mirror of JAKIM data).
 A zone file is written only when a full year passes validation; otherwise the site falls back to calculation.
 Past years (e.g. `python3 tools/solat_fetch.py 2024 2025`) fetch only WLY01, for the official Hijri dates."""
-import json, os, sys, time, datetime as dt, urllib.request
+import json, os, sys, time, datetime as dt, urllib.parse, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from solat import CITIES, ZONES, solat_day
 
@@ -16,8 +16,9 @@ IMSAK_FIX = {}  # zone -> days where the feed's imsak was not Subuh - 10 (e.g. P
 MON.update({"mac": 3, "mei": 5, "ogo": 8, "okt": 10, "dis": 12})  # e-solat uses Malay abbreviations
 
 
-def get(url):
-    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=40) as r:
+def get(url, data=None):
+    body = urllib.parse.urlencode(data).encode() if data else None
+    with urllib.request.urlopen(urllib.request.Request(url, data=body, headers=UA), timeout=60) as r:
         return json.loads(r.read().decode("utf-8"))
 
 
@@ -30,9 +31,13 @@ def mins(v):
 
 
 def esolat(zone, year):
-    d = get(f"https://www.e-solat.gov.my/index.php?r=esolatApi/TakwimSolat&period=year&zone={zone}")
+    # period=year only serves the current year; period=duration serves any published year (e.g. next year's Ramadan),
+    # and keeps JAKIM's own zone corrections (PRK07 Bukit Larut altitude) that the mirror drops.
+    d = get(f"https://www.e-solat.gov.my/index.php?r=esolatApi/TakwimSolat&period=duration&zone={zone}",
+            {"datestart": f"{year}-01-01", "dateend": f"{year}-12-31"})
     out = {}
-    for p in d.get("prayerTime") or []:
+    pt = d.get("prayerTime")
+    for p in pt if isinstance(pt, list) else []:  # an unpublished zone/year answers {"data": [...]} with status NO_RECORD!
         dd, mm, yy = p["date"].split("-")
         day = dt.date(int(yy), MON[mm.lower()[:3]], int(dd))
         if day.year != year:
@@ -56,6 +61,21 @@ def waktusolat(zone, year):
                 IMSAK_FIX.setdefault(zone, []).append(day.isoformat())
         time.sleep(0.3)
     return out
+
+
+def fix_typos(days, label=""):
+    """A single day whose time jumps >=30 min away from both neighbours, which agree within 3 min, is a data-entry
+    slip in the feed (e.g. WLY02 2027-01-10 Asar 14:50 between 15:49 and 15:50): take the neighbours' mean."""
+    keys = sorted(days)
+    for a, k, b in zip(keys, keys[1:], keys[2:]):
+        t, pa, pb = days[k][0], days[a][0], days[b][0]
+        for i in range(1, 7):
+            if abs(pa[i] - pb[i]) <= 3 and min(abs(t[i] - pa[i]), abs(t[i] - pb[i])) >= 30:
+                print(f"{label}: {k} {KEYS[i]} {t[i] // 60:02d}:{t[i] % 60:02d} looks like a typo, set to the neighbours' mean")
+                t[i] = (pa[i] + pb[i]) // 2
+                if i == 1:
+                    t[0] = t[1] - 10
+    return days
 
 
 def valid(days, year, label=""):
@@ -85,14 +105,14 @@ def main():
     this_year = dt.date.today().year
     for year in years:
         # a past year only serves the Hijri calendar (tools/hijri.py), whose column is national: one zone is enough.
-        # e-solat's yearly endpoint only answers for the current year, so past years go straight to the monthly mirror.
+        # past years go straight to the monthly mirror; this year and next try e-solat first.
         past = year < this_year
         sources = (("waktusolat.app (JAKIM)", waktusolat),) if past else (("JAKIM e-solat", esolat), ("waktusolat.app (JAKIM)", waktusolat))
         for z in (["WLY01"] if past else zones):
             days, src = None, None
             for name, fn in sources:
                 try:
-                    got = fn(z, year)
+                    got = fix_typos(fn(z, year), f"{z} {year} {name}")
                     if valid(got, year, f"{z} {year} {name}"):
                         days, src = got, name
                         break
