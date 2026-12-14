@@ -3,13 +3,32 @@ import { createRequire } from 'module';
 const require = createRequire(process.env.PLAYWRIGHT_PATH||'/opt/node-tools/node_modules/');
 const TOOLS=new URL('.',import.meta.url).pathname;
 const { chromium } = require('playwright');
-// usage: python3 -m http.server 8765 &  then  node tools/test-alat.mjs [base-url]
-const B=process.argv[2]||'http://localhost:8765/';
+// usage: node tools/test-alat.mjs            builds a temp copy of the working tree for TEST_DAY and tests that
+//        node tools/test-alat.mjs <base-url> tests a site you serve yourself; it must be built with SOLAT_DATE=2026-10-18
+// The clock below is frozen at TEST_DAY and every "JS == build" check compares with HTML built for that day, while CI and
+// the daily refresh commit pages built for today (SOLAT_DATE), so testing the committed pages directly fails by design.
+import { execSync as sh, spawn } from 'child_process';
+import { mkdtempSync, rmSync } from 'fs';
+import { tmpdir } from 'os';
+const TEST_DAY='2026-10-18';
+let B=process.argv[2],SITE=null,SRV=null;
+if(!B){
+  SITE=mkdtempSync(tmpdir()+'/alat-site-');
+  const repo=new URL('..',import.meta.url).pathname;
+  sh(`tar -C '${repo}' --exclude=./.git --exclude=./node_modules -cf - . | tar -C '${SITE}' -xf -`);
+  sh('python3 tools/build.py',{cwd:SITE,stdio:'ignore',env:{...process.env,SOLAT_DATE:TEST_DAY}});
+  const port=8800+Math.floor(Math.random()*900);
+  SRV=spawn('python3',['-m','http.server',String(port),'-b','127.0.0.1','-d',SITE],{stdio:'ignore'});SRV.unref();  // lets node exit when the tests end; the exit hook stops it
+  B=`http://127.0.0.1:${port}/`;
+  for(let i=0;;i++){try{await fetch(B);break}catch(e){if(i>100)throw e;await new Promise(r=>setTimeout(r,100))}}
+  const done=()=>{SRV.kill();rmSync(SITE,{recursive:true,force:true})};
+  process.on('exit',done);process.on('SIGINT',()=>process.exit(130));
+}
 const browser=await chromium.launch();
 const ctx=await browser.newContext({viewport:{width:390,height:844}});
 await ctx.route('https://www.e-solat.gov.my/**',r=>r.fulfill({status:200,contentType:'application/json',body:'{}'}));
-const ok=(c,m)=>console.log((c?'PASS ':'FAIL ')+m);
-async function open(p){const pg=await ctx.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});await pg.clock.setFixedTime(new Date('2026-10-18T10:00:00'));await pg.goto(B+p,{waitUntil:'networkidle'});pg.errs=errs;return pg}
+const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1};
+async function open(p){const pg=await ctx.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});await pg.clock.setFixedTime(new Date(TEST_DAY+'T10:00:00'));await pg.goto(B+p,{waitUntil:'networkidle'});pg.errs=errs;return pg}
 // raw pre-rendered html
 const rawCtx=await browser.newContext({javaScriptEnabled:false});
 const raw=async(p,sel)=>{const pg=await rawCtx.newPage();await pg.goto(B+p);const h=await pg.$eval(sel,e=>e.innerHTML);await pg.close();return h};
@@ -103,7 +122,7 @@ print(json.dumps(dict(prayerTime=out,status='OK!')))"`).toString();
   await c2.route('**/assets/data/solat/index.json',r=>r.fulfill({status:200,contentType:'application/json',body:'[]'}));  // no synced file -> live layer
   await c2.route('https://www.e-solat.gov.my/**',r=>r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:mock}));
   const p2=await c2.newPage();const errs=[];p2.on('pageerror',e=>errs.push(e.message));
-  await p2.clock.setFixedTime(new Date('2026-10-18T10:00:00'));await p2.goto(B+'waktu-solat/#bandar=kangar',{waitUntil:'networkidle'});
+  await p2.clock.setFixedTime(new Date(TEST_DAY+'T10:00:00'));await p2.goto(B+'waktu-solat/#bandar=kangar',{waitUntil:'networkidle'});
   await p2.waitForFunction(()=>document.querySelector('#ssrc').textContent.includes('e-solat'));
   const want=JSON.parse(mock).prayerTime[17];
   ok((await p2.textContent('#stimes')).includes(want.fajr.slice(0,5))&&(await p2.textContent('#shij')).includes('18 Jamadilawal 1448'),'live e-solat month shown + hijri from JAKIM');
@@ -188,7 +207,7 @@ t=[[x+3 for x in S.solat_day(y,(d.date(y,1,1)+d.timedelta(i)).month,(d.date(y,1,
 print(json.dumps(dict(z='WLY01',y=y,src='JAKIM e-solat',t=t,h=['']*n)))"`).toString();
   await c2.route('**/assets/data/solat/index.json',r=>r.fulfill({status:200,contentType:'application/json',body:'["WLY01-2027"]'}));
   await c2.route('**/assets/data/solat/WLY01-2027.json',r=>r.fulfill({status:200,contentType:'application/json',body:data}));
-  const p2=await c2.newPage();await p2.clock.setFixedTime(new Date('2026-10-18T10:00:00'));
+  const p2=await c2.newPage();await p2.clock.setFixedTime(new Date(TEST_DAY+'T10:00:00'));
   await p2.goto(B+'waktu-berbuka-puasa/#zon=WLY01',{waitUntil:'networkidle'});
   await p2.waitForFunction(()=>document.querySelector('#rsrc').textContent.includes('jadual rasmi'));
   const want=JSON.parse(data).t[(new Date(2027,1,8)-new Date(2027,0,1))/864e5][5];
