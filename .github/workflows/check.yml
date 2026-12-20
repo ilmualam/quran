@@ -4,6 +4,11 @@
 name: Check (Quran data + build)
 on:
   pull_request:
+    paths-ignore:
+      - 'assets/blog/*.webp'
+  workflow_dispatch:
+on:
+  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
