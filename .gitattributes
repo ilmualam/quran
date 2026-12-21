@@ -1,0 +1,19 @@
+# Store text files with LF line endings in the repo, whatever OS edits them.
+# Stops "LF will be replaced by CRLF" warnings and line-ending-only diffs on Windows.
+* text=auto eol=lf
+
+# Never touch binary assets
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.webp  binary
+*.avif  binary
+*.ico   binary
+*.pdf   binary
+*.woff  binary
+*.woff2 binary
+*.ttf   binary
+*.mp3   binary
+*.mp4   binary
+*.zip   binary
