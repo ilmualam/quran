@@ -217,6 +217,7 @@ def build_ramadan(ctx):
 <ul>
 <li><a href="/jadual-khatam-al-quran/#hari=30">Jadual khatam Al-Quran 30 hari</a>: kira-kira 20 muka surat sehari, atau 4 muka surat selepas setiap solat fardu.</li>
 <li><a href="/nuzul-al-quran/">Nuzul Al-Quran</a>: tarikh 17 Ramadan tahun ini, peristiwa wahyu pertama dan amalan sempena.</li>
+<li><a href="/waktu-imsak/">Waktu Imsak</a>: imsak hari ini setiap negeri, alarm sahur dan hukum makan selepas imsak.</li>
 <li><a href="/zikir-pagi-petang/">Zikir pagi & petang</a> dan <a href="/tasbih-digital/">tasbih digital</a> untuk zikir selepas tarawih.</li>
 <li><a href="/doa-harian/">Himpunan doa harian</a>, termasuk doa Sapu Jagat dan doa Nabi Yunus.</li>
 </ul>
