@@ -180,6 +180,7 @@ ok(await raw('waktu-berbuka-puasa/','#rtd')===await pg.$eval('#rtd',e=>e.innerHT
 ok(await raw('waktu-berbuka-puasa/','#rph')===await pg.$eval('#rph',e=>e.innerHTML),'ramadan phase JS == build');
 ok((await pg.$$('#rmt tbody tr')).length>=29,'ramadan rows '+(await pg.$$('#rmt tbody tr')).length);
 ok(/Maghrib hari ini|Berbuka|Imsak/.test(await pg.textContent('#rcd')),'ramadan countdown: '+await pg.textContent('#rcd'));
+{const ip=await open('waktu-imsak/selangor/');await ip.waitForTimeout(300);const c=await ip.textContent('#rcd');ok(/^⏳ Imsak esok \d\d:\d\d · lagi \d+j \d\dm \d\ds$/.test(c),'imsak countdown targets imsak: '+c);ok(!ip.errs.length,'imsak no errors '+ip.errs.join(' | '));await ip.close();}
 await pg.selectOption('#rz','SBH07');await pg.waitForFunction(()=>location.hash.includes('SBH07'));await pg.waitForTimeout(150);
 {
   const js=await pg.$eval('#rmt tbody',e=>e.innerHTML);

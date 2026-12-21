@@ -76,7 +76,7 @@ def build_pages22(ctx):
     klim = [r[2][0] for r in kl]
     early = min(caps, key=lambda c: c[4][0][2][0])
     late = max(caps, key=lambda c: c[4][0][2][0])
-    tool, data, _ = ramadan_tool(SL.ZONES, "WLY01", AREA, s, day, "puasa-zon")
+    tool, data, _ = ramadan_tool(SL.ZONES, "WLY01", AREA, s, day, "puasa-zon", cd="imsak")
     st_rows = [[f'<a href="/{HUB}{slug}/">{e(name)}</a>', f"{e(cap)} ({capz})", f"<strong>{SL.hm(r[0][2][0])}</strong>", SL.hm(r[0][2][1]),
                 f"<strong>{SL.hm(r[-1][2][0])}</strong>", SL.hm(r[-1][2][1])] for slug, name, cap, capz, r in caps]
     st_tab = table(["Negeri", "Bandar (zon)", "Imsak 1 Ramadan", "Subuh 1 Ramadan", f"Imsak {n} Ramadan", f"Subuh {n} Ramadan"], st_rows,
@@ -129,7 +129,7 @@ def build_pages22(ctx):
     for slug, name, cap, capz, crow in caps:
         sz = [z for z in SL.ZONES if z[1] == slug]
         many = len(sz) > 1
-        tool, data, rows = ramadan_tool(sz, capz, AREA, s, day, "puasa-" + slug, name)
+        tool, data, rows = ramadan_tool(sz, capz, AREA, s, day, "puasa-" + slug, name, cd="imsak")
         im = [r[2][0] for r in rows]
         allz = {z[0]: R.timetable(z[0], s)[0] for z in sz}
         zt = table(["Zon & kawasan", "Imsak 1 Ramadan", "Subuh 1 Ramadan", f"Imsak {n} Ramadan", f"Subuh {n} Ramadan"],
