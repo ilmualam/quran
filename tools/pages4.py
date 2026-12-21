@@ -50,7 +50,7 @@ def lailatul(s):
     return [(k, s["start"] + dt.timedelta(k - 2)) for k in (21, 23, 25, 27, 29)]
 
 
-def ramadan_tool(zones, defz, AREA, s, day, key, state_name=None, go=None):
+def ramadan_tool(zones, defz, AREA, s, day, key, state_name=None, go=None, cd=None):
     """The shared timetable tool: zone picker, status + countdown, 30-day imsakiyah with fasting tracker."""
     rows, _ = R.timetable(defz, s)
     n_off = sum(1 for _, d, _ in rows if R.official(defz, d.year))
@@ -67,7 +67,7 @@ def ramadan_tool(zones, defz, AREA, s, day, key, state_name=None, go=None):
     yr = s["start"].year
     note30 = "" if s["official"] else "* Hari ke-30 hanya jika anak bulan Syawal tidak kelihatan pada petang 29 Ramadan. "
     data = J({"y": s["y"], "start": s["start"].isoformat(), "n": s["n"], "off": s["official"], "def": defz, "key": key,
-              "z": [[z[0], z[1], AREA[z[0]], z[3], z[4]] for z in zones], "fa": SL.FAJR, "is": SL.ISHA, "tz": SL.TZ, **({"go": go} if go else {})})
+              "z": [[z[0], z[1], AREA[z[0]], z[3], z[4]] for z in zones], "fa": SL.FAJR, "is": SL.ISHA, "tz": SL.TZ, **({"go": go} if go else {}), **({"cd": cd} if cd else {})})
     html = f'''<section id="kira" class="tool" aria-labelledby="h-kira">
 <h2 id="h-kira" class="sr">Jadual waktu berbuka puasa dan imsak</h2>
 <form class="frm" id="rf" novalidate>

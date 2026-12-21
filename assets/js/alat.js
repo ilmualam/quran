@@ -720,7 +720,11 @@ if(rdEl){
   function tick(){
     if(!cur)return;
     const n=new Date(),now=today(),sec=Math.floor((n-now)/1000),t=cur.get(now),k=dayN(now);let x;
-    if(k>=0&&k<N){
+    if(D.cd==="imsak"){
+      // imsak pages count down to the next imsak (today's before it passes, else tomorrow's)
+      const t1=cur.get(addD(now,1)),pre=sec<t[0]*60,left=pre?t[0]*60-sec:86400-sec+t1[0]*60,ram=dayN(pre?now:addD(now,1));
+      x=`⏳ Imsak ${pre?"hari ini":"esok"} ${hm(pre?t[0]:t1[0])} · lagi ${fmt(left)}${ram>=0&&ram<N?` (sahur ${ram+1} Ramadan)`:""}`;
+    }else if(k>=0&&k<N){
       if(sec<t[0]*60)x=`⏳ Imsak (sahur berakhir) ${hm(t[0])} · lagi ${fmt(t[0]*60-sec)}`;
       else if(sec<t[5]*60)x=`🍽 Berbuka puasa ${hm(t[5])} · lagi ${fmt(t[5]*60-sec)}`;
       else x=k+1<N?`✅ Selamat berbuka! Imsak esok ${hm(cur.rows[k+1][0])}`:"✅ Selamat berbuka! Hari terakhir Ramadan; Aidilfitri bergantung pada rukyah malam ini.";
