@@ -182,24 +182,21 @@ def share_bar(url, text):
             f'<button class="sbtn cp" type="button" data-share="copy" data-url="{e(url)}">Salin pautan</button>'
             f'<button class="sbtn nt" type="button" data-share="native" data-url="{e(url)}" data-title="{e(text)}" hidden>Lagi…</button></div>')
 
-# Sulvo (surge.sulvo.com): takes the first ad of every page, AdSense keeps the others. The tags are used exactly as Sulvo gives them:
-# the head tag straight in <head> (never delayed or wrapped) and the unit with its own reserved height.
+# Sulvo (surge.sulvo.com): phone sticky ad only; AdSense keeps the in-page spots, where Sulvo has earned far less per view.
+# Both tags are used exactly as Sulvo gives them, with the head tag straight in <head> (never delayed or wrapped).
 SULVO_HEAD = ('<link rel="preload" as="script" href="https://live.demand.supply/up.js">\n'
               '<script async data-cfasync="false" type="text/javascript" src="https://live.demand.supply/up.js"></script>\n')
-SULVO_UNIT = '<div data-ad="ilmualam.com_fluid_all_middle_post" data-devices="m:1,t:1,d:1"  style="min-height: 616px;" class="demand-supply"></div>'
 SULVO_STICKY = '<div data-ad="ilmualam.com_sticky_mobile_bottom_1" data-devices="m:1,t:1,d:0"   class="demand-supply"></div>'
 def sulvo(page):
-    """Add the head tag to pages with a Sulvo unit, and the phone sticky ad unless the page is for reciting or tapping."""
-    if SULVO_UNIT not in page:
+    """Add the phone sticky ad to pages that already have ads, unless the page is for reciting or tapping."""
+    if 'class="ad"' not in page:
         return page
-    page = page.replace("<title>", SULVO_HEAD + "<title>", 1)
     if 'id="bacaan"' in page or 'id="surah"' in page or f'canonical" href="{SITE}tasbih-digital/"' in page:
         return page
+    page = page.replace("<title>", SULVO_HEAD + "<title>", 1)
     return re.sub(r"(<body[^>]*>)", lambda m: m[1] + SULVO_STICKY, page, count=1)
 
 def ad(i):
-    if i == 0 and SULVO_UNIT:
-        return f'<aside class="ad" aria-label="Iklan"><span class="adl">Iklan</span>{SULVO_UNIT}</aside>'
     if not ADS_CLIENT or not ADS_SLOTS[i]:
         return ""
     return (f'<aside class="ad" aria-label="Iklan"><span class="adl">Iklan</span><ins class="adsbygoogle" data-ad-client="{e(ADS_CLIENT)}" '
