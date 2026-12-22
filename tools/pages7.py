@@ -27,7 +27,7 @@ def player_data(variants, key):
     """variants: [(wkey, label, rakaat, niat (ar, ru, mn), steps, unit)] -> the JSON the alat.js step player reads."""
     used = {sid for v in variants for sid, _ in v[4]}
     b = {}
-    for k in used:
+    for k in sorted(used):
         title, how, ar, ru, mn, src = S.BACAAN.get(k) or I2.BACAAN[k]
         if isinstance(ar, tuple):
             _, sn, a1, a2 = ar
