@@ -28,7 +28,9 @@ const browser=await chromium.launch();
 const ctx=await browser.newContext({viewport:{width:390,height:844}});
 await ctx.route('https://www.e-solat.gov.my/**',r=>r.fulfill({status:200,contentType:'application/json',body:'{}'}));
 const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1};
-async function open(p){const pg=await ctx.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});await pg.clock.setFixedTime(new Date(TEST_DAY+'T10:00:00'));await pg.goto(B+p,{waitUntil:'networkidle'});pg.errs=errs;return pg}
+// Logged by Google's own ad iframe, on some runs only: a report-only notice that blocks nothing. Every other console error still fails.
+const AD_NOTICE=/^Framing 'https:\/\/www\.google\.com\/' violates the following report-only Content Security Policy directive/;
+async function open(p){const pg=await ctx.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error'&&!AD_NOTICE.test(m.text()))errs.push(m.text())});await pg.clock.setFixedTime(new Date(TEST_DAY+'T10:00:00'));await pg.goto(B+p,{waitUntil:'networkidle'});pg.errs=errs;return pg}
 // raw pre-rendered html
 const rawCtx=await browser.newContext({javaScriptEnabled:false});
 const raw=async(p,sel)=>{const pg=await rawCtx.newPage();await pg.goto(B+p);const h=await pg.$eval(sel,e=>e.innerHTML);await pg.close();return h};
