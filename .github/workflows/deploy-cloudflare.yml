@@ -1,16 +1,16 @@
 name: Deploy to Cloudflare (Workers static assets)
 
-# Deploys the committed site to the quran-ilmualam Worker on every push to main. Pushes made by the data/refresh
-# workflows use GITHUB_TOKEN, which does not fire "push" events, so those workflows trigger a deploy through
-# workflow_run instead. Cloudflare Workers Builds is disconnected (30 Nov 2026); this workflow is the only deploy path.
+# Builds the site for today (Malaysian date) and deploys it to the quran-ilmualam Worker: on every push to main and every
+# night just after midnight MYT, so "hari ini" content (prayer times, Hijri date, Ramadan countdown) is right for crawlers.
+# Nothing is committed back: main only accepts pull requests (ruleset "Main Protector", 20 Dec 2026), which is why the old
+# "Daily refresh" workflow that pushed to main was removed. Cloudflare Workers Builds is disconnected; this is the only deploy path.
 # Needs the repository secrets CLOUDFLARE_API_TOKEN (a 40-character API token, not the Global API Key; re-save it here
 # whenever it is rolled) and CLOUDFLARE_ACCOUNT_ID.
 on:
   push:
     branches: [main]
-  workflow_run:
-    workflows: ["Daily refresh (hari ini)", "Prayer times (JAKIM)", "Masjid & surau (OpenStreetMap)"]
-    types: [completed]
+  schedule:
+    - cron: "7 16 * * *"   # 00:07 MYT
   workflow_dispatch:
 
 concurrency:
@@ -22,7 +22,6 @@ permissions:
 
 jobs:
   deploy:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -32,6 +31,11 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Build for today (MYT)
+        run: SOLAT_DATE="$(TZ=Asia/Kuala_Lumpur date +%F)" python3 tools/build.py
       - name: Pack site into dist/
         run: tools/cf/pack.sh
       - name: Deploy

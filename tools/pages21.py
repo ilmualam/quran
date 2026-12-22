@@ -14,7 +14,7 @@ PATH = "nuzul-al-quran/"
 HARI = ["Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu", "Ahad"]
 BULAN = ["Januari", "Februari", "Mac", "April", "Mei", "Jun", "Julai", "Ogos", "September", "Oktober", "November", "Disember"]
 WWW = "https://www.ilmualam.com/"
-LQ = WWW + "2026/12/doa-lailatul-qadar.html"
+LQ = WWW + "2025/12/surah-al-qadr-rumi.html"  # switch to the doa-lailatul-qadar post once it is published (404 on 22 Dec 2026)
 
 
 def ms(d):
@@ -94,7 +94,7 @@ def build_pages21(ctx):
          '<li><strong>Tadabbur.</strong> Fahami maksud ayat yang dibaca; cari tema tertentu dengan <a href="/cari-ayat-al-quran/">Cari Ayat Al-Quran</a>.</li>'
          '<li><strong>Memperbaiki bacaan.</strong> Ulang kaji hukum tajwid di <a href="/belajar-tajwid/">Belajar Tajwid</a>.</li>'
          "<li><strong>Tadarus dan majlis ilmu.</strong> Jibril bertadarus Al-Quran bersama Nabi SAW setiap malam Ramadan <em>(HR Al-Bukhari, no. 6; Muslim, no. 2308)</em>.</li>"
-         f'<li><strong>Bersiap untuk 10 malam terakhir.</strong> Doa dan tarikh malam ganjil: <a href="{LQ}">Doa Lailatul Qadar</a>.</li>'
+         f'<li><strong>Bersiap untuk 10 malam terakhir.</strong> Baca dan fahami <a href="{LQ}">Surah Al-Qadr</a>, surah tentang malam Lailatul Qadar.</li>'
          "</ul>"
          "<p>Tiada solat, doa atau amalan khusus yang bersanad sahih untuk malam 17 Ramadan. Majlis sambutan, tazkirah dan tilawah ialah peringatan yang baik, "
          "dan pahalanya kembali kepada amalan umum Ramadan.</p>"),
