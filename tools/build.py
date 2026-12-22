@@ -1,10 +1,12 @@
 import json, re, hashlib, html, sys, os
+import datetime as dt
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from surahs import S, MADANI, ALIAS, POPULAR, ARTICLES
 from pages import build_pages, tool_cards, hero, meta_line
 from pages2 import build_pages2
 from pages3 import build_state_pages
-from pages4 import build_pages4
+from pages4 import build_pages4, r_phase
+import ramadan
 from pages5 import build_masjid_pages
 from pages6 import build_pages6
 from pages7 import build_pages7
@@ -211,6 +213,13 @@ def render(tpl, rep):
     assert "{{" not in tpl, re.findall(r"\{\{\w+\}\}", tpl)
     return tpl
 
+# countdown line under the homepage buttons, from 120 days before Ramadan until its last day (refreshed by the nightly deploy)
+def ramadan_line(day):
+    s = ramadan.season(day)
+    if not s["start"] - dt.timedelta(120) <= day < s["start"] + dt.timedelta(s["n"]):
+        return ""
+    return f'<ul class="pop" aria-label="Ramadan"><li><a href="/waktu-berbuka-puasa/">{r_phase(s, day)}</a></li></ul>\n'
+
 PAGE = open(f"{SCR}/page.html", encoding="utf8").read()
 rep = {
  "{{HEADER}}": HEADER, "{{FOOTER}}": FOOTER, "{{ICONS}}": ICON_LINKS, "{{ADMETA}}": ADMETA,
@@ -218,6 +227,7 @@ rep = {
  "{{AD1}}": ad(0), "{{AD2}}": ad(1), "{{AD3}}": ad(2),
  "{{CSP}}": csp, "{{TITLE}}": e(TITLE), "{{DESC}}": e(DESC), "{{SITE}}": SITE, "{{MAIN}}": MAIN, "{{OGIMG}}": OGIMG,
  "{{CSS}}": css, "{{THEMEJS}}": THEME_JS, "{{GTMJS}}": GTM_JS, "{{JSONLD}}": JSONLD, "{{GRID}}": GRID, "{{POP}}": POP,
+ "{{RAMADAN}}": ramadan_line(dt.date.fromisoformat(os.environ.get("SOLAT_DATE") or TODAY)),
  "{{TOOLS}}": tool_cards(""), "{{POPIDS}}": ",".join(map(str, POPULAR)), "{{FAQ}}": faq_html, "{{HUKUM}}": e(HUKUM_TITLE), "{{TODAYMS}}": TODAYMS, "{{TODAY}}": TODAY,
 }
 PAGE = render(PAGE, rep)
