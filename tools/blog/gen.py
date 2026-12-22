@@ -103,16 +103,10 @@ def table(head, rows):
             + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows) + "</tbody></table></div>")
 
 
-# Blogger only gives a post a feed thumbnail (media$thumbnail, used by related-post and load-more widgets) when its first image is
-# Google-hosted. thumbs.json maps each card to Blogger's own proxy of it (taken from the live post's og:image), so the hero image
-# goes through lh3.googleusercontent.com; new cards fall back to quran.ilmualam.com until the post is live and the map is refreshed.
-_TH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "thumbs.json")
-THUMBS = json.load(open(_TH)) if os.path.exists(_TH) else {}
-
-
 def hero_src(img):
-    # until a post is live (and its proxy is known), serve the card from GitHub raw so it never depends on the Cloudflare deploy
-    return THUMBS[img] + "=w1200-h675-p-k-no-nu" if img in THUMBS else RAW + img
+    # Served from GitHub raw so it never depends on the Cloudflare deploy. Do not store Blogger's own proxy address of a card
+    # (lh3.googleusercontent.com/blogger_img_proxy/...): Google stopped serving all 63 stored ones (403, checked 22 Dec 2026).
+    return RAW + img
 
 
 def build(p):
