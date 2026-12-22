@@ -10,11 +10,13 @@ on:
         description: "Years to fetch, space separated (blank = this year)"
         required: false
   push:
+    branches: [main]
     paths:
       - tools/solat_fetch.py
       - .github/workflows/solat-data.yml
 permissions:
   contents: write
+  pull-requests: write
 concurrency:
   group: data-sync-${{ github.ref }}  # shared with masjid-data.yml: one data commit at a time
   cancel-in-progress: false
@@ -25,7 +27,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.ref_name }}  # the branch tip when this job starts (jobs queue in data-sync), not the triggering commit, so the push fast-forwards
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
@@ -38,21 +41,23 @@ jobs:
           python3 tools/solat_fetch.py $Y
       - name: Rebuild site
         run: SOLAT_DATE="$(TZ=Asia/Kuala_Lumpur date +%F)" python3 tools/build.py
-      - name: Commit
+      # main only accepts pull requests, so the new data goes to a branch and a PR; merging it deploys a fresh build.
+      # Needs Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests".
+      - name: Open a pull request with the new data
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BR: data/solat
         run: |
+          git add assets/data/solat
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          P="assets/data/solat waktu-solat waktu-berbuka-puasa cari-masjid kalendar-hijrah solat-sunat solat-jamak-qasar asmaul-husna zakat-fitrah sw.js llms.txt sitemap.xml waktu-imsak nuzul-al-quran"
-          git add $P
-          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git stash push --staged --quiet
+          git checkout --force -B "$BR" origin/main
+          git stash pop --quiet
+          git add assets/data/solat
           git commit -m "Update JAKIM prayer timetables ($(date -u +%F))"
-          # another job or a code push may have moved the branch meanwhile: take those commits, rebuild the generated pages on top, retry
-          for i in 1 2 3; do
-            git push && exit 0
-            git stash push --include-untracked --quiet || true  # build output outside $P would block the rebase
-            git pull --rebase -X theirs origin "$GITHUB_REF_NAME"
-            SOLAT_DATE="$(TZ=Asia/Kuala_Lumpur date +%F)" python3 tools/build.py
-            git add $P
-            git commit --amend --no-edit
-          done
-          exit 1
+          git push --force origin "$BR"
+          if [ -z "$(gh pr list --head "$BR" --state open --json number --jq '.[].number')" ]; then
+            gh pr create --base main --head "$BR" --title "Update JAKIM prayer timetables" --body "Automatic data sync. Merging it rebuilds and deploys the site."
+          fi

@@ -16,6 +16,14 @@ def main():
     for slug, p in batch5.POSTS:
         if slug in done:
             print("skip", slug, done[slug]["url"]); continue
+        if slug not in batch5.NEW:  # a refresh of an existing post: back it up, then update title and body at the same URL
+            if A.DRY:
+                print("would refresh", slug, "at", p["url"]); continue
+            old = A.by_url(p["url"]); A.backup(old)
+            r = A.patch(old["id"], {"title": p["title"], "content": build(p)})
+            done[slug] = {"id": old["id"], "url": p["url"], "status": "REFRESHED", "when": None, "title_ok": r.get("title") == p["title"], "url_as_planned": True}
+            json.dump(done, open(LOG, "w"), ensure_ascii=False, indent=1)
+            print("refreshed", slug, p["url"]); continue
         short, want = batch5.NEW[slug]
         if A.DRY:
             print("would create", slug, "as", repr(short), "->", want); continue

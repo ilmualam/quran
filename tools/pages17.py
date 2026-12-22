@@ -109,6 +109,9 @@ def opts(pairs, sel=""):
     return "".join(f'<option value="{e(v)}"{" selected" if v == sel else ""}>{e(t)}</option>' for v, t in pairs)
 
 
+# The ~500 templated name-meaning pages stay reachable but out of the index: they were 60% of the sitemap of a site Google
+# had only partly indexed (43 of 897 known pages, Dec 2026) and compete with the Ramadan pages for crawling. True = index them again.
+INDEX_MAKSUD = False
 MIN_SUB = 15  # a letter page needs at least this many names, so no thin pages
 GW = {"L": "lelaki", "P": "perempuan"}
 
@@ -283,7 +286,7 @@ def maksud_page(name, rs, ed, var, T_, TMS, share, ad):
     title = f"Maksud Nama {name} dalam Islam {tail}"
     if len(title) > 70:
         title = f"Maksud Nama {name} dalam Islam"
-    return dict(path=path, kind="ref", data=False, arabic=True, published=MPUB, nocache=True, og="nama-bayi-maksud",
+    return dict(path=path, kind="ref", data=False, arabic=True, published=MPUB, noindex=not INDEX_MAKSUD, nocache=True, og="nama-bayi-maksud",
                 ogcard=("Maksud Nama Bayi Islam", "Maksud, tulisan Arab & rujukan Al-Quran"),
                 title=title,
                 ogtitle=f"Maksud Nama {name}", desc=desc[:160], crumbs=[("Nama Bayi Islam", PATH), (f"Maksud nama {name}", None)], body=body, faq=faq,

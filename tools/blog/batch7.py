@@ -15,7 +15,7 @@ from batch3 import ul, ref, dc, grade, base, SAHIH, HASAN, DHAIF, NOSRC, table
 import ibadah2 as I2
 
 W = "https://www.ilmualam.com/"
-MOD, MODMS = "2026-12-15", "15 Disember 2026"
+MOD, MODMS = "2026-12-22", "22 Disember 2026"
 NEW = {"doa-lailatul-qadar": ("Doa Lailatul Qadar", W + "2026/12/doa-lailatul-qadar.html"),
        "fidyah-puasa": ("Fidyah Puasa", W + "2026/12/fidyah-puasa.html"),
        "iktikaf": ("Iktikaf", W + "2026/12/iktikaf.html")}
@@ -72,7 +72,7 @@ DOA_AFIAT = ("اللّٰهُمَّ إِنِّي أَسْأَلُكَ الْعَ�
              "Ya Allah, aku memohon kepada-Mu keampunan dan kesejahteraan di dunia dan akhirat.")
 POSTS.append(("doa-lailatul-qadar", b7(
     ns=P, url=LQ,
-    title="Doa Lailatul Qadar 1448H: Rumi, Maksud, Tarikh Malam & Tanda-Tanda",
+    title="Doa Lailatul Qadar 1448H: Rumi, Maksud, Tarikh & Tanda",
     desc="Doa malam Lailatul Qadar (Allahumma innaka 'afuwwun) dalam Arab, rumi dan maksud, tarikh 10 malam terakhir Ramadan 2027, tanda-tanda dan amalan berdalil.",
     h1="Doa Lailatul Qadar: Arab, Rumi, Maksud & Tarikh 1448H",
     img=img("doa-lailatul-qadar", "Ramadan 1448H", "Doa Lailatul Qadar", "Tarikh 10 malam terakhir, tanda & amalan", "لَيْلَةُ الْقَدْرِ"),

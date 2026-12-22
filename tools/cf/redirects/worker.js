@@ -1,4 +1,4 @@
-// 301 redirects for www.ilmualam.com posts merged during the Nov 2026 refresh (source: tools/blog/out/redirects.json).
+// 301 redirects for www.ilmualam.com posts merged during the Nov 2026 refresh, and old 404 links found in the Dec 2026 audit (source: tools/blog/out/redirects.json).
 // Bound only to these exact paths (one Workers route each), so no other request runs this Worker.
 const MAP = {
  "/2017/11/baca-dua-ayat-ini-tiap-malam-insya.html": "/2020/02/20-amalan-murah-rezeki-dan-cara-cepat.html",
@@ -48,6 +48,7 @@ const MAP = {
  "/2018/02/senafas-ke-barzakh-ustaz-ahmad-dusuki.html": "/2018/02/mampukah-kita-jawab-5-soalan-di-dalam.html",
  "/2018/03/4-kelebihan-utama-solat-tahajjud-di.html": "/2026/05/cara-solat-tahajjud.html",
  "/2020/01/amalan-dan-doa-sebelum-tidur.html": "/2026/04/doa-tidur-rumi-bangun-tidur.html",
+ "/2020/01/baca-dan-fahami-allah-tidak.html": "/2018/03/baca-dan-fahami-allah-tidak.html",
  "/2020/01/bersihkan-tempat-tidur-sebelum-tidur.html": "/2026/04/doa-tidur-rumi-bangun-tidur.html",
  "/2020/01/doa-kebahagiaan-suami-isteri.html": "/2020/02/doa-keluarga-bahagia.html",
  "/2020/01/doa-pembatal-sihir-ayat-pendinding-diri.html": "/2020/02/tanda-tanda-gangguan-jin-sihir.html",
@@ -55,7 +56,26 @@ const MAP = {
  "/2020/02/kelebihan-dan-kebaikan-zikir.html": "/2025/12/zikir-harian-sahih.html",
  "/2020/03/andai-ajal-dalam-tidur.html": "/2026/04/doa-tidur-rumi-bangun-tidur.html",
  "/2020/03/kelebihan-bismillah-6-dan-khasiatnya.html": "/2020/04/khasiat-bismillah-5-rumi-dan-terjemahan.html",
- "/2020/04/himpunan-doa-doa-harian-yang-mustajab.html": "/2025/12/zikir-harian-sahih.html"
+ "/2020/04/doa-untuk-ibu-bapa.html": "/2026/04/doa-untuk-ibu-bapa.html",
+ "/2020/04/himpunan-doa-doa-harian-yang-mustajab.html": "/2025/12/zikir-harian-sahih.html",
+ "/2025/11/doa-elak-sihir.html": "/2026/07/4-ayat-al-quran-penangkal-sihir.html",
+ "/2025/11/doa-pagi-pembuka-rezeki.html": "/2026/04/doa-selepas-subuh-untuk-rezeki.html",
+ "/2025/11/surah-al-mulk.html": "/2020/05/surah-al-mulk.html",
+ "/2025/11/zikir-pagi-petang.html": "/2025/12/zikir-harian-sahih.html",
+ "/2025/12/niat-puasa-ramadan-sebulan.html": "/2025/12/niat-puasa-ramadan.html",
+ "/2025/12/surah-ibrahim-rumi.html": "/2026/03/surah-ibrahim.html",
+ "/2026/04/doa-keluar-rumah.html": "/2026/05/doa-keluar-rumah.html",
+ "/2026/04/doa-ketika-sedih/": "/2026/12/doa-ketika-sedih-dan-kecewa-8-doa.html",
+ "/2026/04/doa-murah-rezeki.html": "/2020/02/20-amalan-murah-rezeki-dan-cara-cepat.html",
+ "/2026/11/surah-al-kahfi-rumi.html": "/2025/11/surah-al-kahfi-rumi.html",
+ "/2026/11/surah-al-waqiah.html": "/2025/11/surah-al-waqiah.html",
+ "/2026/11/surah-ar-rahman.html": "/2025/11/surah-ar-rahman.html",
+ "/2026/12/zikir-harian-sahih.html": "/2025/12/zikir-harian-sahih.html",
+ "/p/al-quran-onilne.html": "/p/al-quran-online.html",
+ "/p/doa-ibu-bapa.html": "/2026/04/doa-untuk-ibu-bapa.html",
+ "/p/nama-bayi-lelaki-islam.html": "/p/nama-bayi-islam.html",
+ "/p/surah-al-kahfi.html": "/2025/11/surah-al-kahfi-rumi.html",
+ "/p/surah-al-mulk.html": "/2020/05/surah-al-mulk.html"
 };
 export default {
   async fetch(request) {
