@@ -1,4 +1,4 @@
-/*! Ilmu Alam ads v1 | www.ilmualam.com + quran.ilmualam.com
+/*! Ilmu Alam ads v2 | www.ilmualam.com + quran.ilmualam.com
    Sends the ad request each unit is missing, adds middle ads between sections, loads every ad shortly before it is
    seen, and closes the space of units Google left empty. Google's own ad code is not changed. */
 (()=>{"use strict";
@@ -45,20 +45,28 @@ const seen=new WeakSet();
 const empty=i=>{if(i.dataset.adStatus==="unfilled"&&!seen.has(i)){seen.add(i);gone.observe(i.closest(BOX)||i)}};
 function watch(i){empty(i);new MutationObserver(()=>empty(i)).observe(i,{attributes:true,attributeFilter:["data-ad-status"]})}
 
+const sulvoTag=document.querySelector('head script[src*="live.demand.supply/up.js"]');
 function middle(units){
   const spots=$$(C.at).filter(h=>!h.matches(C.skip)&&h.offsetParent);
   if(!spots.length)return;
-  const box=spots[0].closest(C.box),top=Y(box),end=top+box.offsetHeight,taken=units.filter(i=>i.offsetParent).map(Y),plan=[];
+  const box=spots[0].closest(C.box),top=Y(box),end=top+box.offsetHeight,taken=units.concat($$(".demand-supply")).filter(i=>i.offsetParent).map(Y),plan=[];
   for(const h of spots){
     const y=Y(h);
     if(plan.length>=C.max||y-top<C.start||end-y<900||y<scrollY+innerHeight+200||taken.some(t=>Math.abs(t-y)<C.gap))continue;
     taken.push(y);plan.push(h);
   }
-  for(const h of plan){
+  plan.forEach((h,k)=>{
     const a=document.createElement("aside");
     a.className="iklan-mid";a.setAttribute("aria-label","Iklan");a.innerHTML="<span>Iklan</span>";
-    h.before(a);near.observe(a);
-  }
+    h.before(a);
+    if(QURAN||k||!sulvoTag)return near.observe(a);
+    // www: Sulvo takes the first middle ad, plus the sticky ad at the bottom of phones (the Quran site has both in its HTML)
+    a.insertAdjacentHTML("beforeend",'<div data-ad="ilmualam.com_fluid_all_middle_post" data-devices="m:1,t:1,d:1"  style="min-height: 616px;" class="demand-supply"></div>');
+    document.body.insertAdjacentHTML("afterbegin",'<div data-ad="ilmualam.com_sticky_mobile_bottom_1" data-devices="m:1,t:1,d:0"   class="demand-supply"></div>');
+    // Sulvo's documented call for units added after its script has run; if it has not run yet, it finds them by itself
+    const s=window.demandSupply&&window.demandSupply.surge;
+    if(s&&s.displayAd)["fluid_all_middle_post","sticky_mobile_bottom_1"].forEach(n=>{try{s.displayAd("ilmualam.com_"+n)}catch{}});
+  });
 }
 
 function start(){
@@ -82,7 +90,7 @@ let on=false;
 const go=()=>{
   if(on)return;
   on=true;EV.forEach(t=>removeEventListener(t,go));
-  if(QURAN&&!document.querySelector("ins.adsbygoogle"))return; // a page without ads stays without ads
+  if(QURAN&&!document.querySelector(".ad"))return; // a page without ads stays without ads
   loadLib();start();
 };
 const wait=QURAN?4000:300,later=()=>setTimeout(go,wait);
