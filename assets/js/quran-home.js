@@ -231,20 +231,8 @@ document.addEventListener("click",e=>{
   navigator.share({title:document.title,text:b.dataset.title,url:b.dataset.url}).catch(()=>{});
 });
 
-/* ---------- AdSense: load only after the first interaction or 4s idle so ads never delay LCP/INP ---------- */
-const slots=$$("ins.adsbygoogle");
-if(slots.length){
-  let done=false;const evs=["scroll","pointerdown","keydown","touchstart"];
-  const go=()=>{
-    if(done)return;done=true;evs.forEach(t=>removeEventListener(t,go));
-    const s=document.createElement("script");s.async=true;s.crossOrigin="anonymous";
-    s.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client="+encodeURIComponent(slots[0].dataset.adClient);
-    document.head.appendChild(s);
-    slots.forEach(()=>{try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch{}});
-  };
-  evs.forEach(t=>addEventListener(t,go,{once:true,passive:true}));
-  addEventListener("load",()=>setTimeout(go,4000));
-}
+/* ---------- ads: /iklan.js (shared with www.ilmualam.com) loads them after the first interaction or 4 s ---------- */
+if($("ins.adsbygoogle")){const s=document.createElement("script");s.src="/iklan.js";s.async=true;document.head.appendChild(s)}
 
 /* ---------- PWA: offline cache + install button ---------- */
 if("serviceWorker" in navigator&&isSecureContext)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
