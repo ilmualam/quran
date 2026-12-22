@@ -748,7 +748,7 @@ def build_pages(ctx):
 </ol>
 
 <h2 id="dana">Pembiayaan & Iklan</h2>
-<p>Laman ini percuma. Kos penyelenggaraan mungkin ditampung oleh iklan Google AdSense. Iklan tidak sekali-kali dipaparkan di dalam paparan ayat Al-Quran, dan pengiklan tidak mempengaruhi kandungan. Lihat <a href="/dasar-privasi">Dasar Privasi</a> dan <a href="/terma-penggunaan/">Terma Penggunaan</a>.</p>
+<p>Laman ini percuma. Kos penyelenggaraan mungkin ditampung oleh iklan Google AdSense dan Sulvo. Iklan tidak sekali-kali dipaparkan di dalam paparan ayat Al-Quran, dan pengiklan tidak mempengaruhi kandungan. Lihat <a href="/dasar-privasi">Dasar Privasi</a> dan <a href="/terma-penggunaan/">Terma Penggunaan</a>.</p>
 
 <h2 id="kod">Sumber Terbuka</h2>
 <p>Kod laman ini terbuka di <a href="https://github.com/ilmualam/quran" rel="noopener">GitHub</a>. Anda boleh menyemak cara data dipaparkan dan dikira.</p>
@@ -881,7 +881,7 @@ def build_pages(ctx):
 <p>Reka bentuk, teks asal dan susun atur laman ini © The Ilmu Alam. Kod sumber laman tersedia di <a href="https://github.com/ilmualam/quran" rel="noopener">GitHub</a> di bawah lesen MIT kecuali dinyatakan sebaliknya. Al-Quran ialah kalam Allah; hak cipta terjemahan, audio dan fon kekal milik pemilik masing-masing.</p>
 
 <h2 id="luar">7. Pautan Luar & Iklan</h2>
-<p>Laman ini mengandungi pautan ke laman lain (contohnya ilmualam.com dan The Bukit Besi Tools) dan mungkin memaparkan iklan Google AdSense. Kami tidak bertanggungjawab atas kandungan laman luar. Iklan tidak dipaparkan di dalam paparan ayat Al-Quran.</p>
+<p>Laman ini mengandungi pautan ke laman lain (contohnya ilmualam.com dan The Bukit Besi Tools) dan mungkin memaparkan iklan Google AdSense dan Sulvo. Kami tidak bertanggungjawab atas kandungan laman luar. Iklan tidak dipaparkan di dalam paparan ayat Al-Quran.</p>
 
 <h2 id="undang">8. Undang-undang</h2>
 <p>Terma ini ditadbir oleh undang-undang Malaysia.</p>

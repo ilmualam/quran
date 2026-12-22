@@ -232,7 +232,7 @@ document.addEventListener("click",e=>{
 });
 
 /* ---------- ads: /iklan.js (shared with www.ilmualam.com) loads them after the first interaction or 4 s ---------- */
-if($("ins.adsbygoogle")){const s=document.createElement("script");s.src="/iklan.js";s.async=true;document.head.appendChild(s)}
+if($(".ad")){const s=document.createElement("script");s.src="/iklan.js";s.async=true;document.head.appendChild(s)}
 
 /* ---------- PWA: offline cache + install button ---------- */
 if("serviceWorker" in navigator&&isSecureContext)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));

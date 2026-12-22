@@ -182,7 +182,24 @@ def share_bar(url, text):
             f'<button class="sbtn cp" type="button" data-share="copy" data-url="{e(url)}">Salin pautan</button>'
             f'<button class="sbtn nt" type="button" data-share="native" data-url="{e(url)}" data-title="{e(text)}" hidden>Lagi…</button></div>')
 
+# Sulvo (surge.sulvo.com): takes the first ad of every page, AdSense keeps the others. The tags are used exactly as Sulvo gives them:
+# the head tag straight in <head> (never delayed or wrapped) and the unit with its own reserved height.
+SULVO_HEAD = ('<link rel="preload" as="script" href="https://live.demand.supply/up.js">\n'
+              '<script async data-cfasync="false" type="text/javascript" src="https://live.demand.supply/up.js"></script>\n')
+SULVO_UNIT = '<div data-ad="ilmualam.com_fluid_all_middle_post" data-devices="m:1,t:1,d:1"  style="min-height: 616px;" class="demand-supply"></div>'
+SULVO_STICKY = '<div data-ad="ilmualam.com_sticky_mobile_bottom_1" data-devices="m:1,t:1,d:0"   class="demand-supply"></div>'
+def sulvo(page):
+    """Add the head tag to pages with a Sulvo unit, and the phone sticky ad unless the page is for reciting or tapping."""
+    if SULVO_UNIT not in page:
+        return page
+    page = page.replace("<title>", SULVO_HEAD + "<title>", 1)
+    if 'id="bacaan"' in page or 'id="surah"' in page or f'canonical" href="{SITE}tasbih-digital/"' in page:
+        return page
+    return re.sub(r"(<body[^>]*>)", lambda m: m[1] + SULVO_STICKY, page, count=1)
+
 def ad(i):
+    if i == 0 and SULVO_UNIT:
+        return f'<aside class="ad" aria-label="Iklan"><span class="adl">Iklan</span>{SULVO_UNIT}</aside>'
     if not ADS_CLIENT or not ADS_SLOTS[i]:
         return ""
     return (f'<aside class="ad" aria-label="Iklan"><span class="adl">Iklan</span><ins class="adsbygoogle" data-ad-client="{e(ADS_CLIENT)}" '
@@ -191,9 +208,10 @@ def ad(i):
 ADS_ON = bool(ADS_CLIENT and any(ADS_SLOTS))
 if ADS_ON:
     # AdSense loads scripts, frames and pixels from many rotating Google hosts, so the strict policy is relaxed
-    csp = (f"default-src 'self'; script-src 'self' '{sha(THEME_JS)}' '{sha(GTM_JS)}' 'unsafe-inline' 'unsafe-eval' https:; style-src 'unsafe-inline' https:; "
+    # No script hashes here: browsers ignore 'unsafe-inline' when a hash is present, which blocks inline code inside ad frames
+    csp = (f"default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; style-src 'unsafe-inline' https:; "
            "img-src 'self' data: https:; font-src 'self' https:; frame-src https:; connect-src 'self' https:; worker-src 'self'; "
-           "media-src https://everyayah.com; object-src 'none'; base-uri 'self'; form-action 'self' https://api.follow.it")
+           "media-src 'self' https: blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://api.follow.it")
 else:
     # Google hosts from developers.google.com/tag-platform/security/guides/csp: GTM, its preview mode, and GA4 with Ads endpoints (.com.my = Malaysian visitors).
     # Inline code stays blocked, so GTM Custom HTML tags and Custom JavaScript variables will not run.
@@ -231,6 +249,7 @@ rep = {
  "{{TOOLS}}": tool_cards(""), "{{POPIDS}}": ",".join(map(str, POPULAR)), "{{FAQ}}": faq_html, "{{HUKUM}}": e(HUKUM_TITLE), "{{TODAYMS}}": TODAYMS, "{{TODAY}}": TODAY,
 }
 PAGE = render(PAGE, rep)
+PAGE = sulvo(PAGE)
 open(f"{REPO}/index.html", "w", encoding="utf8", newline="\n").write(PAGE)
 
 # ---- every other page: tools/layout.html around bodies from tools/pages.py (+ privacy.html, 404) ----
@@ -287,9 +306,9 @@ SOLAT_DAY = os.environ.get("SOLAT_DATE") or TODAY
 PAGES = build_pages2({"TODAY": TODAY, "TODAYMS": TODAYMS, "share": share_bar, "ad": ad}) + build_pages4({"TODAY": TODAY, "TODAYMS": TODAYMS, "SOLAT_DAY": SOLAT_DAY, "share": share_bar, "ad": ad}) + build_state_pages({"TODAY": TODAY, "TODAYMS": TODAYMS, "SOLAT_DAY": SOLAT_DAY, "share": share_bar, "ad": ad}) + build_masjid_pages({"TODAY": TODAY, "TODAYMS": TODAYMS, "SOLAT_DAY": SOLAT_DAY, "share": share_bar, "ad": ad}) + build_pages14({"TODAY": TODAY, "TODAYMS": TODAYMS, "SOLAT_DAY": SOLAT_DAY, "share": share_bar, "ad": ad}) + build_pages6({"TODAY": TODAY, "TODAYMS": TODAYMS, "SOLAT_DAY": SOLAT_DAY, "share": share_bar, "ad": ad}) + build_pages7({"TODAY": TODAY, "TODAYMS": TODAYMS, "SOLAT_DAY": SOLAT_DAY, "share": share_bar, "ad": ad}) + build_jamak({"TODAY": TODAY, "TODAYMS": TODAYMS, "SOLAT_DAY": SOLAT_DAY, "share": share_bar, "ad": ad}) + build_pages9({"TODAY": TODAY, "TODAYMS": TODAYMS, "SOLAT_DAY": SOLAT_DAY, "share": share_bar, "ad": ad}) + [build_zp({"TODAY": TODAY, "TODAYMS": TODAYMS, "share": share_bar, "ad": ad})] + build_pages11({"TODAY": TODAY, "TODAYMS": TODAYMS, "share": share_bar, "ad": ad}) + [build_faraid({"TODAY": TODAY, "TODAYMS": TODAYMS, "share": share_bar, "ad": ad})] + build_pages13({"TODAY": TODAY, "TODAYMS": TODAYMS, "share": share_bar, "ad": ad}) + build_pages15({"TODAY": TODAY, "TODAYMS": TODAYMS, "share": share_bar, "ad": ad}) + build_pages16({"TODAY": TODAY, "TODAYMS": TODAYMS, "share": share_bar, "ad": ad}) + build_pages17({"TODAY": TODAY, "TODAYMS": TODAYMS, "share": share_bar, "ad": ad}) + build_pages18({"TODAY": TODAY, "TODAYMS": TODAYMS, "share": share_bar, "ad": ad}) + build_pages19({"TODAY": TODAY, "TODAYMS": TODAYMS, "share": share_bar, "ad": ad}) + build_pages20({"TODAY": TODAY, "TODAYMS": TODAYMS, "SOLAT_DAY": SOLAT_DAY, "share": share_bar, "ad": ad}) + build_pages21({"TODAY": TODAY, "TODAYMS": TODAYMS, "SOLAT_DAY": SOLAT_DAY, "share": share_bar, "ad": ad}) + build_pages22({"TODAY": TODAY, "TODAYMS": TODAYMS, "SOLAT_DAY": SOLAT_DAY, "share": share_bar, "ad": ad}) + build_pages({"TODAY": TODAY, "TODAYMS": TODAYMS, "share": share_bar, "ad": ad}) + [
     dict(path="dasar-privasi.html", kind="info", data=False, arabic=False, modified=PRIV_DATE, title="Dasar Privasi – Al-Quran Online | Ilmu Alam",
          ogtitle="Dasar Privasi – Al-Quran Online",
-         desc="Dasar privasi Al-Quran Online (quran.ilmualam.com): data yang disimpan dalam pelayar anda, kuki, iklan Google AdSense dan hak anda di bawah PDPA 2010.",
+         desc="Dasar privasi Al-Quran Online (quran.ilmualam.com): data yang disimpan dalam pelayar anda, kuki, iklan (AdSense, Sulvo) dan hak anda di bawah PDPA 2010.",
          crumbs=[("Dasar Privasi", None)], body=PRIV_BODY, faq=[], about=["Dasar privasi"],
-         llms="Dasar privasi: tiada akaun; tetapan, tanda bacaan, kiraan tasbih dan kemajuan khatam disimpan dalam localStorage; borang hubungi (nama dan e-mel, dihantar melalui Cloudflare Email Routing); pihak ketiga (Google AdSense, EveryAyah.com, Cloudflare); hak di bawah PDPA 2010."),
+         llms="Dasar privasi: tiada akaun; tetapan, tanda bacaan, kiraan tasbih dan kemajuan khatam disimpan dalam localStorage; borang hubungi (nama dan e-mel, dihantar melalui Cloudflare Email Routing); pihak ketiga (Google AdSense, Sulvo, EveryAyah.com, Cloudflare); hak di bawah PDPA 2010."),
     dict(path="404.html", kind="info", data=False, arabic=False, noindex=True, title="Halaman Tidak Dijumpai – Al-Quran Online",
          ogtitle="Al-Quran Online", desc="Halaman tidak dijumpai. Baca Al-Quran online atau gunakan alat khatam, hafazan, tasbih dan carian ayat.",
          crumbs=[("404", None)], body=NOTFOUND, faq=[], about=[]),
@@ -359,6 +378,7 @@ for pg in PAGES:
     assert len(pg["title"]) <= 70 and len(pg["desc"]) <= 160, (pg["path"], len(pg["title"]), len(pg["desc"]))
     out = f"{REPO}/{pg['path']}" + ("index.html" if pg["path"].endswith("/") else "")
     os.makedirs(os.path.dirname(out), exist_ok=True)
+    html_out = sulvo(html_out)
     open(out, "w", encoding="utf8", newline="\n").write(html_out)
     OUTPUTS[pg["path"]] = html_out
 
