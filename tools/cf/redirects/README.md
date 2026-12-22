@@ -1,6 +1,6 @@
 # ilmualam-redirects (Cloudflare Worker)
 
-301 redirects for the 55 www.ilmualam.com posts merged during the Nov 2026 refresh. `worker.js` is generated from
+301 redirects for the 55 www.ilmualam.com posts merged during the Nov 2026 refresh and 20 old 404 links (Dec 2026 audit). `worker.js` is generated from
 `tools/blog/out/redirects.json`; each source path has its own Workers route (`www.ilmualam.com/<path>*`), so no other
 request runs the Worker and the free-plan request budget is untouched.
 
