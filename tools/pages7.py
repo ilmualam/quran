@@ -129,6 +129,24 @@ def niat_card(niat, label):
     return card("niat-" + label.lower().replace(" ", "-"), f"Lafaz Niat {label}", e(niat[0]), e(niat[1]), e(niat[2]), "Niat di dalam hati ketika takbiratul ihram; melafazkannya sunat (mazhab Syafi'i)")
 
 
+# headings worded the way people search for each doa
+DOA_H2 = {"taubat": "Doa Selepas Solat Taubat", "dhuha": "Doa & Zikir Solat Dhuha", "hajat": "Doa Selepas Solat Hajat", "witir": "Doa & Zikir Selepas Solat Witir"}
+
+
+def jenazah_compare():
+    """Both wordings in plain HTML: the player above shows one at a time."""
+    out = ""
+    for k, n in (("l", "Lelaki"), ("p", "Perempuan")):
+        out += (f'<section class="dsec" id="{n.lower()}" aria-labelledby="h-{n.lower()}"><h2 id="h-{n.lower()}">Solat Jenazah {n}: Niat & Doa</h2>'
+                + card(f"jz-niat-{k}", f"Niat Solat Jenazah {n}", *(e(x) for x in S.JENAZAH[k]["niat"]), "Bagi makmum, tambah “makmuman” sebelum “lillahi ta'ala”")
+                + card(f"jz-t3-{k}", f"Doa Takbir Ketiga: Jenazah {n}", *(e(x) for x in S.JENAZAH[k]["t3"]), "HR Muslim, no. 963")
+                + card(f"jz-t4-{k}", f"Doa Takbir Keempat: Jenazah {n}", *(e(x) for x in S.JENAZAH[k]["t4"]), "HR Abu Daud, no. 3201") + "</section>")
+    return out + ("<section aria-labelledby=\"h-bz\"><h2 id=\"h-bz\">Beza Solat Jenazah Lelaki dan Perempuan</h2>"
+                  + table(["Perkara", "Lelaki", "Perempuan"], [["Kedudukan imam", "Setentang kepala", "Setentang punggung (tengah badan)"], ["Niat", "'ala hazal-mayyiti", "'ala hazihil-mayyitati"],
+                                                              ["Doa takbir ketiga", "lahu, warhamhu, 'anhu", "laha, warhamha, 'anha"], ["Doa takbir keempat", "ajrahu, ba'dahu, wa lahu", "ajraha, ba'daha, wa laha"],
+                                                              ["Bilangan takbir", "4", "4"]], "Perbezaan solat jenazah lelaki dan perempuan") + "</section>")
+
+
 def plinks(skip):
     return '<ul class="rel sts">' + "".join(f'<li><a href="/{HUB}{s}/">{e(n)}</a></li>' for k, s, n, _ in S.PRAYERS if k != skip) + "</ul>"
 
@@ -365,7 +383,8 @@ def build_pages7(ctx):
 <h2 id="h-niat">Niat {e(name)}</h2>
 {niats}
 </section>
-{f'<section class="dsec" id="doa" aria-labelledby="h-doa"><h2 id="h-doa">Doa & Bacaan</h2>{doa_cards(C["doa"])}</section>' if C["doa"] else ""}
+{f'<section class="dsec" id="doa" aria-labelledby="h-doa"><h2 id="h-doa">{DOA_H2.get(key, "Doa & Bacaan")}</h2>{doa_cards(C["doa"])}</section>' if C["doa"] else ""}
+{jenazah_compare() if key == "jenazah" else ""}
 {ad(0)}
 <section id="dalil" aria-labelledby="h-dalil">
 <h2 id="h-dalil">Dalil & Fadhilat</h2>
