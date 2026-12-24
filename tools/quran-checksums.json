@@ -7,17 +7,17 @@
  "2": {
   "arabic": "9c40c9dc08975543",
   "rumi": "13f00d2ec858ac75",
-  "translation": "b390bb5ad29c3457"
+  "translation": "19001a5f61d18552"
  },
  "3": {
   "arabic": "e4f9ec6723d74e21",
   "rumi": "1033df9f00e387bb",
-  "translation": "1bb04158808f996b"
+  "translation": "a127ae10d6118419"
  },
  "4": {
   "arabic": "1df312c4cff16c33",
   "rumi": "9511d4ff9ff19d80",
-  "translation": "40d8dd9a04f8d6f2"
+  "translation": "6533380cdca874a6"
  },
  "5": {
   "arabic": "724d15b1a2c23adf",
@@ -27,12 +27,12 @@
  "6": {
   "arabic": "6d24713d332da480",
   "rumi": "6feabbbb4c3afd8a",
-  "translation": "728d191e1f7208c6"
+  "translation": "a22ab16801527d59"
  },
  "7": {
   "arabic": "44ee46dcf64e7d65",
   "rumi": "b5e69233314842bf",
-  "translation": "01d5f6e6e26fa19b"
+  "translation": "6673e4c147a91b09"
  },
  "8": {
   "arabic": "f165a93954bba310",
@@ -42,22 +42,22 @@
  "9": {
   "arabic": "4e57395b9a2edeee",
   "rumi": "6fa5bb67dc6c3bf1",
-  "translation": "3d2073648e0a5d4f"
+  "translation": "60975ff93d941217"
  },
  "10": {
   "arabic": "be466328d868fd8e",
   "rumi": "395565e63f0c4ce0",
-  "translation": "1aa3b45be8aa46aa"
+  "translation": "2225db9eef55ea98"
  },
  "11": {
   "arabic": "6007413408814dee",
   "rumi": "9c4d611c5e05de34",
-  "translation": "ee5c4c78d04d5b51"
+  "translation": "6e76d1f32f0cc929"
  },
  "12": {
   "arabic": "26f3cd0ef0bd7916",
   "rumi": "a08ea8f7265485ca",
-  "translation": "3d45f022f8d45314"
+  "translation": "8649a9b4891710b9"
  },
  "13": {
   "arabic": "bf36c13f74e36017",
@@ -82,22 +82,22 @@
  "17": {
   "arabic": "57470e936d2a76de",
   "rumi": "43dde88afd42b8ab",
-  "translation": "02c405df9070e6b0"
+  "translation": "9e21c89eca4f4be1"
  },
  "18": {
   "arabic": "9d44adaa7cbf2952",
   "rumi": "bdd182ee7f89c416",
-  "translation": "74776f69aea0c6f0"
+  "translation": "00c7ec466fb038fd"
  },
  "19": {
   "arabic": "eee86d1daf1f5815",
   "rumi": "3c0da9a8acb4400e",
-  "translation": "324ebcb6bf0187f0"
+  "translation": "f258991adc95a6b5"
  },
  "20": {
   "arabic": "73f08723dc796d5d",
   "rumi": "de020e452bbde05a",
-  "translation": "f7f06bf1fee134f2"
+  "translation": "bcc767482f6469c6"
  },
  "21": {
   "arabic": "b0d44f9fc6c80344",
@@ -112,7 +112,7 @@
  "23": {
   "arabic": "6d46d21e4a789fa3",
   "rumi": "e4de1e6f7ff20dcb",
-  "translation": "b487ea6de055522b"
+  "translation": "f28a61ddc292cf6f"
  },
  "24": {
   "arabic": "7212cd5ec924017d",
@@ -122,27 +122,27 @@
  "25": {
   "arabic": "7ea9483d674d76af",
   "rumi": "c95327508cb97873",
-  "translation": "415300194126b456"
+  "translation": "6d3296a60fd8bc24"
  },
  "26": {
   "arabic": "36945ca4ad27c11d",
   "rumi": "2fcebb6f46b3cf7c",
-  "translation": "e412e5d7455b3527"
+  "translation": "571056bfa4172dbf"
  },
  "27": {
   "arabic": "f4c6754dcdb54001",
   "rumi": "15d3c4e8483ae5a4",
-  "translation": "da930433140446ef"
+  "translation": "2175a387cf86760f"
  },
  "28": {
   "arabic": "ce797e616275ea77",
   "rumi": "42b003e22102fb02",
-  "translation": "efc89c04c61b8c4e"
+  "translation": "c33078fd02b0747b"
  },
  "29": {
   "arabic": "da7e68c6f4c670bf",
   "rumi": "4b0bf2ecb2c28f4e",
-  "translation": "31c5f8d9e15ed3fa"
+  "translation": "a840889a9585ca3b"
  },
  "30": {
   "arabic": "a424315d6d136e35",
@@ -152,27 +152,27 @@
  "31": {
   "arabic": "975cfcad2eb8b7c6",
   "rumi": "c6e75f560ddd2d9d",
-  "translation": "b6d4c2859d109c48"
+  "translation": "bc2c8a8c9d95342d"
  },
  "32": {
   "arabic": "8ee05dde73c968aa",
   "rumi": "144f95fc82dad0f2",
-  "translation": "210931f81c573a8a"
+  "translation": "fb61f80a279dc9f4"
  },
  "33": {
   "arabic": "e33bd881003c49ed",
   "rumi": "9f2e092aabebf41b",
-  "translation": "c16744ea12670d36"
+  "translation": "486bf9ac9dd0c829"
  },
  "34": {
   "arabic": "a5b8bc475905577b",
   "rumi": "3bbe2e55790b3105",
-  "translation": "03cec66f3b3138bc"
+  "translation": "267869f13febc4ea"
  },
  "35": {
   "arabic": "797b3f3197254fb6",
   "rumi": "e72f1cc23973d5e9",
-  "translation": "c4f2db316501418a"
+  "translation": "db9e4f94ed4a008d"
  },
  "36": {
   "arabic": "84477a5b480c9af3",
@@ -182,17 +182,17 @@
  "37": {
   "arabic": "e48e7b91906e37a2",
   "rumi": "58003468de1d2131",
-  "translation": "3a544cf86e16acff"
+  "translation": "a08c2a5402115ff2"
  },
  "38": {
   "arabic": "7fa55bab2b424f4d",
   "rumi": "6527eedaeae4eb68",
-  "translation": "c1aef93408ba90c5"
+  "translation": "aede6c60280e0080"
  },
  "39": {
   "arabic": "d49d84666fa40442",
   "rumi": "e1ef1c8707cac00d",
-  "translation": "f07287d4cdd34bd8"
+  "translation": "e59f6043682e7d66"
  },
  "40": {
   "arabic": "e3ac4f8ac26a66a4",
@@ -207,12 +207,12 @@
  "42": {
   "arabic": "a7a67362e558531b",
   "rumi": "7767929a61d592a9",
-  "translation": "96f0e5f0937d9a2d"
+  "translation": "ed0998184bc0f878"
  },
  "43": {
   "arabic": "5ba81b48902e8a65",
   "rumi": "214911664b89b30c",
-  "translation": "8b01e1e44ca55624"
+  "translation": "7077ff487d4bbfdf"
  },
  "44": {
   "arabic": "a2df2d6d50b35f20",
@@ -242,7 +242,7 @@
  "49": {
   "arabic": "d04ac164412d4905",
   "rumi": "bd49987d7462c648",
-  "translation": "30735b878a4c5bf3"
+  "translation": "8a71517300922b1e"
  },
  "50": {
   "arabic": "90dd7a1243b8013e",
@@ -252,7 +252,7 @@
  "51": {
   "arabic": "ecd1ab10d368564d",
   "rumi": "b7ec838189b82b6d",
-  "translation": "515dd15dc4e401be"
+  "translation": "c8a33781c03650ed"
  },
  "52": {
   "arabic": "ec4fad872e73aa4f",
@@ -262,7 +262,7 @@
  "53": {
   "arabic": "ad642a203de33df4",
   "rumi": "5a5fa512ee83b860",
-  "translation": "3090d6bc04bf75bc"
+  "translation": "59241ad9c48aa612"
  },
  "54": {
   "arabic": "71cce24fcd06be87",
@@ -277,7 +277,7 @@
  "56": {
   "arabic": "3289aeb82d8b2114",
   "rumi": "383e05b0e54e95b5",
-  "translation": "646df58c37e5a6f0"
+  "translation": "772d27073649aa27"
  },
  "57": {
   "arabic": "2444a203bfa30902",
@@ -292,7 +292,7 @@
  "59": {
   "arabic": "25470a54c8524123",
   "rumi": "00e3a6a34a942ba5",
-  "translation": "a5b727f8d2fd2f13"
+  "translation": "3e35218f8cd50dac"
  },
  "60": {
   "arabic": "12b27f5a32b7ee65",
@@ -342,7 +342,7 @@
  "69": {
   "arabic": "bb56229b02cb06eb",
   "rumi": "1a4d7ee8c83bcdb5",
-  "translation": "cc946508cdf6e494"
+  "translation": "3b2b8315132c058c"
  },
  "70": {
   "arabic": "661291ba6dcd4cbc",
@@ -372,7 +372,7 @@
  "75": {
   "arabic": "3f042caae203e037",
   "rumi": "e73c481611150976",
-  "translation": "cedbfb128e380ba5"
+  "translation": "375125db01c13dad"
  },
  "76": {
   "arabic": "7aa38a9af3b0344f",
