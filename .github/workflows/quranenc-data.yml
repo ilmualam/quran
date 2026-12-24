@@ -1,0 +1,71 @@
+# Keeps the Malay translation in data-surah/ on QuranEnc.com's latest version of the Abdullah Muhammad Basmeih translation
+# (key malay_basumayyah). QuranEnc's re-publishing terms ask that the site follows their latest version, so this checks
+# monthly and, when the version changes, fetches it and opens a pull request (the text is never edited here).
+# On a push to a quranenc/* branch it fetches and commits the data to that same branch, for review in its pull request.
+name: Malay translation (QuranEnc)
+on:
+  schedule:
+    - cron: "41 20 1 * *"   # 04:41 MYT on the 2nd of every month
+  workflow_dispatch:
+  push:
+    branches: ["quranenc/**"]
+    paths:
+      - tools/quranenc_fetch.py
+      - .github/workflows/quranenc-data.yml
+permissions:
+  contents: write
+  pull-requests: write
+concurrency:
+  group: data-sync-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Is QuranEnc's version newer than the site's?
+        id: ver
+        if: github.event_name == 'schedule'
+        run: |
+          if python3 tools/quranenc_fetch.py --check; then echo "new=0" >> "$GITHUB_OUTPUT"; else echo "new=1" >> "$GITHUB_OUTPUT"; fi
+      - name: Fetch translation
+        if: github.event_name != 'schedule' || steps.ver.outputs.new == '1'
+        run: |
+          python3 tools/quranenc_fetch.py
+          python3 tools/validate_quran.py --update
+      - name: Commit to this branch (quranenc/* push)
+        if: github.event_name == 'push'
+        run: |
+          git add data-surah tools/quranenc.json tools/quran-checksums.json
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Malay translation from QuranEnc.com ($(date -u +%F))"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+      # main only accepts pull requests, so a new version goes to a branch and a PR; merging it deploys a fresh build.
+      - name: Open a pull request with the new version
+        if: github.event_name != 'push' && (github.event_name != 'schedule' || steps.ver.outputs.new == '1')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BR: data/quranenc
+        run: |
+          git add data-surah tools/quranenc.json tools/quran-checksums.json
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git stash push --staged --quiet
+          git checkout --force -B "$BR" origin/main
+          git stash pop --quiet
+          git add data-surah tools/quranenc.json tools/quran-checksums.json
+          git commit -m "Update Malay translation from QuranEnc.com ($(date -u +%F))"
+          git push --force origin "$BR"
+          if [ -z "$(gh pr list --head "$BR" --state open --json number --jq '.[].number')" ]; then
+            gh pr create --base main --head "$BR" --title "Update Malay translation (QuranEnc.com)" --body "QuranEnc published a new version of the Basmeih translation. Check the diff, then merge to deploy."
+          fi
