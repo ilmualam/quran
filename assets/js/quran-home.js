@@ -212,6 +212,31 @@ function onClose(){
   pushed=false;fromRef=false;
 }
 addEventListener("hashchange",()=>route(false));
+/* home page: surah links are real URLs (/surah-<slug>/) for crawlers and new tabs; a plain tap opens the reader instead */
+document.addEventListener("click",e=>{
+  const a=cards.length&&e.target.closest("#grid a.m,a[data-r]");
+  if(!a||e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();location.hash="surah-"+(a.dataset.r||a.closest("[data-n]").dataset.n);
+});
+/* every other page: "Dengar" buttons open the reader, 🔗 copies the link of that ayah */
+document.addEventListener("click",e=>{
+  const d=e.target.closest("[data-dengar]");
+  if(d){const[s,a]=d.dataset.dengar.split(":");location.href=`/#surah-${s}${a?"-ayat-"+a:""}`;return}
+  const c=e.target.closest(".cpa");
+  if(c)copy(baseUrl()+"#"+c.closest("[id]").id,"Pautan ayat disalin ✓");
+});
+/* quick-jump pills: mark the section in view and keep its pill visible */
+const qj=$(".qj");
+if(qj&&"IntersectionObserver" in window){
+  const pills=new Map($$("a",qj).map(a=>[document.getElementById(a.hash.slice(1)),a]).filter(x=>x[0])),seen=new Set();let on=null;
+  const io=new IntersectionObserver(es=>{
+    for(const x of es)seen[x.isIntersecting?"add":"delete"](x.target);
+    const hit=[...pills].filter(x=>seen.has(x[0])).pop()?.[1];if(!hit||hit===on)return;
+    on?.removeAttribute("aria-current");(on=hit).setAttribute("aria-current","true");
+    const u=$("ul",qj);u.scrollTo({left:hit.offsetLeft-(u.clientWidth-hit.offsetWidth)/2,behavior:reduced?"auto":"smooth"});
+  },{rootMargin:"-130px 0px -65% 0px"});
+  pills.forEach((_,s)=>io.observe(s));
+}
 document.addEventListener("click",e=>{const r=e.target.closest("[data-retry]");if(r){e.preventDefault();route(false)}});
 
 /* ---------- resume ---------- */
@@ -251,7 +276,7 @@ if(srm&&srb&&srm.showPopover){
   srb.addEventListener("click",e=>{e.preventDefault();open()});
   addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();open()}});
   srm.addEventListener("toggle",e=>{if(e.newState==="open"){load();q.focus()}});
-  const score=(r,t,toks)=>{const tl=nk(r[0]);let s=0;for(const k of toks){if(!r[3].includes(k)&&!tl.includes(k))return -1;s+=tl.startsWith(k)||tl.includes(" "+k)?3:tl.includes(k)?2:1}const su=r[1].startsWith("/#surah-");return s+(su&&tl.includes(`(${t})`)?20:su?2:0)};
+  const score=(r,t,toks)=>{const tl=nk(r[0]);let s=0;for(const k of toks){if(!r[3].includes(k)&&!tl.includes(k))return -1;s+=tl.startsWith(k)||tl.includes(" "+k)?3:tl.includes(k)?2:1}const su=r[1].startsWith("/surah-");return s+(su&&tl.includes(`(${t})`)?20:su?2:0)};
   async function run(){
     const t=nk(q.value);if(!t){list.innerHTML="";items=[];hint.hidden=false;return}
     const data=await load(),toks=t.split(" ");

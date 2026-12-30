@@ -10,7 +10,7 @@ import haji as H
 import hijri as HJ
 import ibadah as I
 import plans as P
-from pages import e, faq_html, hero, side, meta_line, table, tool_cards, SITE
+from pages import e, faq_html, hero, side, meta_line, table, tool_cards, quick_jump, SITE
 from pages2 import card
 from pages7 import doa_cards
 from pages16 import h_item
@@ -529,6 +529,8 @@ def build_pages20(ctx):
         others = "".join(f'<li><a href="/{url(s)}">{e(n)}</a></li>' for s, n, _ in GUIDES if s != slug)
         toc = [(sid, h) for sid, h, _ in secs] + [("faq", "Soalan lazim"), ("lain", "Panduan lain")]
         body = hero(e(d["h1"]), e(d["lead"]), crumbs)
+        if not slug:
+            body += quick_jump([("panduan", "13 panduan"), ("tarikh", "Tarikh haji"), ("beza", "Beza haji & umrah"), ("dalil", "Dalil"), ("daftar", "Daftar haji"), ("faq", "Soalan lazim")])
         body += f'''<div class="wrap mn"><div class="ct">
 <section aria-labelledby="h-jwp"><div class="prose">
 <h2 id="h-jwp" class="sr">Ringkasan</h2>

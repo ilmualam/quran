@@ -100,7 +100,7 @@ ZIARAH_SALAM = ("salam-nabi", "Salam kepada Rasulullah SAW, Abu Bakar dan Umar",
 UMRAH_STEPS = [
     ("persiapan", "Bersiap sebelum miqat", "Potong kuku dan rapikan rambut, mandi sunat ihram, pakai wangian pada badan (bukan pada kain ihram). Lelaki memakai dua helai kain ihram tidak berjahit dan selipar yang menampakkan buku lali; wanita memakai pakaian biasa yang menutup aurat kecuali muka dan tapak tangan."),
     ("miqat", "Solat sunat ihram dan niat di miqat", "Solat sunat ihram dua rakaat jika bukan waktu dilarang, kemudian berniat ihram umrah sebelum melintasi miqat (dalam pesawat, apabila diumumkan). Selepas niat, semua larangan ihram berkuat kuasa."),
-    ("talbiah", "Bertalbiah sepanjang perjalanan", "Baca talbiah berulang kali dari miqat hingga tiba di Masjidil Haram. Lelaki menguatkan suara, wanita perlahan. Berhenti bertalbiah apabila memulakan tawaf."),
+    ("bertalbiah", "Bertalbiah sepanjang perjalanan", "Baca talbiah berulang kali dari miqat hingga tiba di Masjidil Haram. Lelaki menguatkan suara, wanita perlahan. Berhenti bertalbiah apabila memulakan tawaf."),
     ("masuk", "Masuk Masjidil Haram", "Masuk dengan kaki kanan dan membaca doa masuk masjid. Tawaf umrah menggantikan solat tahiyatul masjid."),
     ("tawaf", "Tawaf 7 pusingan", "Dalam keadaan berwuduk, mulakan di garisan Hajarul Aswad dengan Kaabah di sebelah kiri. Isyarat dan bertakbir pada setiap pusingan. Lelaki melakukan idtiba' (bahu kanan terdedah) sepanjang tawaf dan berlari-lari anak (ramal) pada tiga pusingan pertama."),
     ("solat-tawaf", "Solat sunat tawaf dan minum zamzam", "Tutup semula bahu kanan, solat dua rakaat di belakang Maqam Ibrahim atau di mana-mana dalam masjid, kemudian minum air zamzam dan berdoa."),

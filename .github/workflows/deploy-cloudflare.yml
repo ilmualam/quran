@@ -34,8 +34,18 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+      # the live lastmod.json knows the date of every page that is already online, so unchanged pages keep it. A failed
+      # download only means the committed copy is used.
+      - name: Get the live page dates
+        run: |
+          curl -fsS --retry 3 --max-time 30 -o "$RUNNER_TEMP/lastmod.json" "https://quran.ilmualam.com/lastmod.json?$(date +%s)" \
+            || echo "::warning::live lastmod.json not available; using the committed one"
       - name: Build for today (MYT)
+        env:
+          LASTMOD_LIVE: ${{ runner.temp }}/lastmod.json
         run: SOLAT_DATE="$(TZ=Asia/Kuala_Lumpur date +%F)" python3 tools/build.py
+      - name: Check sitemaps, canonicals and links
+        run: python3 tools/validate_site.py
       - name: Pack site into dist/
         run: tools/cf/pack.sh
       - name: Deploy

@@ -105,7 +105,55 @@ table.plan td a{font-weight:700;text-decoration:none}
 .dru{color:var(--sub);font-size:.95rem;margin:0 0 6px}
 .dmn{margin:0 0 6px}
 .dar.sbas,.dru.sbas{text-align:center}
-.sv .dh .note{white-space:nowrap;text-decoration:none}
+.sva{display:flex;align-items:center;gap:2px;flex:none}
+.dgr,.cpa,.lkb{min-height:36px;border:0;background:none;color:var(--lk);font-weight:700;white-space:nowrap}
+.dgr{padding:0 8px;font-size:.88rem}
+.cpa{min-width:36px;padding:0;font-size:.95rem;border-radius:10px}
+.lkb{padding:0;text-decoration:underline;text-underline-offset:3px}
+.dgr:hover,.cpa:hover{background:var(--muted);border-radius:10px}
+.sv .dh{align-items:center}
+/* jump to an ayah in the longer surah */
+.ajp{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 14px;font-size:.9rem}
+.ajp span{font-weight:700;color:var(--sub);margin-right:2px}
+.ajp a{display:inline-grid;place-items:center;min-width:40px;min-height:36px;padding:0 8px;border:1px solid var(--bd);border-radius:10px;background:var(--card);font-weight:700;text-decoration:none}
+.ajp a:hover{border-color:var(--g)}
+/* quick-jump pill bar under the header of long hub pages; desktop has the sidebar instead */
+.qj{position:sticky;top:58px;z-index:20;background:var(--card);border-bottom:1px solid var(--bd)}
+.qj ul{display:flex;gap:8px;margin:0 auto;padding-block:7px;list-style:none;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;position:relative}
+.qj ul::-webkit-scrollbar{display:none}
+.qj li{flex:none}
+.qj a{display:block;padding:7px 14px;border:1px solid var(--bd);border-radius:999px;font-size:.9rem;font-weight:700;line-height:1.5;text-decoration:none;color:var(--text);white-space:nowrap}
+.qj a:hover{border-color:var(--g)}
+.qj a[aria-current]{background:var(--d);border-color:var(--d);color:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .qj a[aria-current]{background:var(--g);border-color:var(--g);color:#04130a}}
+:root[data-theme=dark] .qj a[aria-current]{background:var(--g);border-color:var(--g);color:#04130a}
+/* instant jumps here: ad slots appear on the first scroll, so a long smooth scroll would stop short of its target */
+html:has(.qj,.ajp){scroll-behavior:auto}
+@media(max-width:999px){html:has(.qj){scroll-padding-top:124px}}
+@media(min-width:1000px){.qj{display:none}}
+@media print{.qj,.ajp,.stp{display:none}}
+/* compact cards (doa directory): two per row on phones */
+.tcards.sm{grid-template-columns:repeat(auto-fill,minmax(min(100%,155px),1fr))}
+.tcards.sm a{grid-template-columns:28px 1fr;gap:2px 8px;padding:11px 12px;align-content:start}
+.tcards.sm .ti{width:28px;height:28px;border-radius:8px;font-size:1rem}
+.tcards.sm .tn{font-size:.95rem}
+.tcards.sm .td{font-size:.82rem}
+/* learning path: hub cards with progress, and the step bar on the four pages */
+.blg li{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--bd);border-radius:14px}
+.blg li.now{border-color:var(--g);box-shadow:var(--sh)}
+.blg li a{height:auto;flex:1;border:0;background:none;padding-bottom:8px}
+.blg li a:hover{box-shadow:none;transform:none}
+.blg li a:hover .tn{text-decoration:underline}
+.blp{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:2px 16px 14px 72px;font-size:.85rem;color:var(--sub)}
+.blp progress{flex:1 1 80px;min-width:60px;height:8px;accent-color:var(--g)}
+.blp .btn2{min-height:38px}
+.stp{margin:0 0 36px;padding:14px 16px;background:var(--card);border:1px solid var(--bd);border-radius:var(--r)}
+.stp p{margin:0 0 10px;font-weight:700}
+.stp div{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.stp div a{padding:10px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--muted);font-weight:700;line-height:1.35;text-decoration:none;color:var(--text)}
+.stp div a:hover{border-color:var(--g)}
+.stp small{display:block;font-weight:600;color:var(--sub)}
+.stp .nx{text-align:right}
 .dnote{font-size:.9rem;color:var(--sub);border-left:3px solid var(--gold);padding-left:10px}
 .df{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding-top:8px;border-top:1px dashed var(--bd);font-size:.85rem}
 .dsrc{color:var(--sub)}
@@ -254,6 +302,7 @@ li:has(> .iqi.w){grid-column:1/-1}
 .osm{font-size:.85rem;color:var(--sub)}
 .mzl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
 .mzl a{font-weight:700}
+.mzx{color:var(--sub)}.mzx span{font-size:.8rem;font-style:normal}
 table.mzt{min-width:520px}
 table.mzt th,table.mzt td{vertical-align:top}
 table.mzt th:first-child{width:28%}

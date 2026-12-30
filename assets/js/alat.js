@@ -6,6 +6,8 @@ const store={
   set(k,v){try{localStorage.setItem("ilmq:"+k,JSON.stringify(v))}catch{}}
 };
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+/* static page of an ayah; same slugs as tools/links.py. The audio reader is opened by [data-dengar] buttons (quran-home.js) */
+const surl=(name,a)=>`/surah-${name.toLowerCase().replace(/'/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}/#ayat-${a}`;
 let toastEl,toastT;
 function toast(m){
   toastEl=toastEl||Object.assign(document.body.appendChild(document.createElement("div")),{className:"toast",role:"status"});
@@ -85,7 +87,7 @@ if(kf&&Q){
     const[rows,juz,DD]=khatam(D,r);D=DD;const R=NP-r;
     const trs=rows.map(([g1,g2],i)=>{
       const p1=pageOf(g1),p2=pageOf(g2),[s,a]=sa(g1),pg=p1===p2?String(p1):`${p1}–${p2}`;
-      return`<tr><td>${i+1}</td><td>${dshort(addD(start,i))}</td><td>${pg}</td><td><a href="/#surah-${s}-ayat-${a}">${ref(g1)}</a></td><td>${ref(g2)}</td><td><input type="checkbox" data-d="${i+1}" aria-label="Hari ${i+1} selesai"></td></tr>`;
+      return`<tr><td>${i+1}</td><td>${dshort(addD(start,i))}</td><td>${pg}</td><td><a href="${surl(NAMES[s-1],a)}">${ref(g1)}</a></td><td>${ref(g2)}</td><td><input type="checkbox" data-d="${i+1}" aria-label="Hari ${i+1} selesai"></td></tr>`;
     }).join("");
     let per;
     if(juz)per=`${30/D} juzuk sehari`;else{const b=Math.floor(R/D),x=R%D;per=x===0?`${b} muka surat sehari`:`${b}–${b+1} muka surat sehari`}
@@ -149,7 +151,7 @@ if(hf&&Q){
     const n=clamp(el("hn").value,1,unit==="page"?20:50,unit==="page"?1:5),week=W[el("hw").value]?el("hw").value:"7",start=parseD(el("hs").value)||today();
     el("ho").disabled=unit==="page";
     const[lab,sessions,dates,tot]=hafazan(key,order,unit,n,week,start);
-    let trs=sessions.slice(0,MAX).map((gs,i)=>{const[s,a]=sa(gs[0]);return`<tr><td>${i+1}</td><td>${dshort(dates[i])}</td><td><a href="/#surah-${s}-ayat-${a}">${label(gs)}</a></td><td>${gs.length}</td></tr>`}).join("");
+    let trs=sessions.slice(0,MAX).map((gs,i)=>{const[s,a]=sa(gs[0]);return`<tr><td>${i+1}</td><td>${dshort(dates[i])}</td><td><a href="${surl(NAMES[s-1],a)}">${label(gs)}</a></td><td>${gs.length}</td></tr>`}).join("");
     if(sessions.length>MAX)trs+=`<tr><td colspan="4">… dan ${num(sessions.length-MAX)} sesi lagi. Cetak atau salin pautan untuk simpan rancangan ini.</td></tr>`;
     const end=dates[dates.length-1],weeks=Math.ceil((Math.round((end-start)/864e5)+1)/7),u=unit==="ayat"?"ayat":"muka surat";
     setIf(sum,`<p><strong>${lab}</strong> (${num(tot)} ayat) pada kadar ${n} ${u} sehari, ${W[week][0]}: <strong>${num(sessions.length)} sesi hafazan</strong>, dijangka tamat pada <strong>${dlong(end)}</strong> (kira-kira ${weeks} minggu).</p>`);
@@ -229,7 +231,7 @@ if(cf&&Q){
   function card(s,a,t,terms){
     let h=esc(t);
     for(const w of terms){if(w.length<2)continue;h=h.replace(new RegExp("("+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","gi"),"<mark>$1</mark>")}
-    return`<li><p class="cref"><a href="/#surah-${s}-ayat-${a}">${esc(NAMES[s-1])} ${s}:${a}</a></p><p>${h}</p><p class="cgo"><a href="/#surah-${s}-ayat-${a}">Baca &amp; dengar ayat ini ›</a></p></li>`;
+    return`<li><p class="cref"><a href="${surl(NAMES[s-1],a)}">${esc(NAMES[s-1])} ${s}:${a}</a></p><p>${h}</p><p class="cgo"><button class="lkb" type="button" data-dengar="${s}:${a}">▶ Dengar ayat ini</button></p></li>`;
   }
   function run(more){
     const v=q.value.trim();
@@ -301,7 +303,7 @@ if(tj){
   const rule=(m,h)=>m==="nun"?(T.halqi.includes(h)?"izhar":T.yanmu.includes(h)?"idgham-g":T.lr.includes(h)?"idgham-b":h==="ب"?"iqlab":"ikhfa"):(h==="ب"?"ikhfa-s":h==="م"?"idgham-m":"izhar-s");
   function show(h){
     const r=T.rules[rule(mode,h)],x=T.ex[rule(mode,h)];
-    out.innerHTML=`<p class="tjh">${mode==="nun"?"Nun mati / tanwin":"Mim mati"} + <span lang="ar" dir="rtl">${h}</span> → <strong>${r[0]}</strong></p><p>${r[1]}</p>${x?`<p class="tjx">Contoh: <span class="tjw" lang="ar" dir="rtl">${x[2]}</span> <a href="/#surah-${x[0]}-ayat-${x[1]}">${x[3]} ${x[0]}:${x[1]} ›</a></p>`:""}`;
+    out.innerHTML=`<p class="tjh">${mode==="nun"?"Nun mati / tanwin":"Mim mati"} + <span lang="ar" dir="rtl">${h}</span> → <strong>${r[0]}</strong></p><p>${r[1]}</p>${x?`<p class="tjx">Contoh: <span class="tjw" lang="ar" dir="rtl">${x[2]}</span> <a href="${surl(x[3],x[1])}">${x[3]} ${x[0]}:${x[1]} ›</a></p>`:""}`;
   }
   $("#tjmode").addEventListener("click",e=>{const b=e.target.closest("button[data-m]");if(!b)return;mode=b.dataset.m;$$("#tjmode button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));out.innerHTML=`<p>Pilih huruf selepas ${mode==="nun"?"nun mati atau tanwin":"mim mati"}.</p>`});
   $("#tjgrid").addEventListener("click",e=>{const b=e.target.closest("button[data-h]");if(b){$$("#tjgrid button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));show(b.dataset.h)}});
@@ -318,7 +320,7 @@ if(tj){
     const b=e.target.closest("button[data-a]");if(!b||b.disabled)return;
     const q=qs[qi],ok=b.dataset.a===q[1];if(ok)score++;
     $$("button[data-a]",qz).forEach(x=>{x.disabled=true;if(x.dataset.a===q[1])x.classList.add("ok");else if(x===b)x.classList.add("no")});
-    $(".qzf",qz).innerHTML=`${ok?"✓ Betul.":"✗ Jawapan: <strong>"+q[1]+"</strong>."} ${q[6]} <a href="/#surah-${q[4]}-ayat-${q[5]}">Dengar ayat ›</a><br><button class="btn2" type="button" data-next>Seterusnya ›</button>`;
+    $(".qzf",qz).innerHTML=`${ok?"✓ Betul.":"✗ Jawapan: <strong>"+q[1]+"</strong>."} ${q[6]} <button class="lkb" type="button" data-dengar="${q[4]}:${q[5]}">▶ Dengar ayat</button><br><button class="btn2" type="button" data-next>Seterusnya ›</button>`;
   });
   qz.addEventListener("click",e=>{if(e.target.closest("[data-next]")){qi++;ask()}});
 }

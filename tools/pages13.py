@@ -3,8 +3,9 @@
 the prophet). Counts and ayat come from tools/nabi.py, which reads data-surah/. Static pages: no alat.js."""
 import re
 import nabi as NB
+import links as LK
 import plans as P
-from pages import e, faq_html, hero, side, meta_line, table, tool_cards, SITE
+from pages import e, faq_html, hero, side, meta_line, table, tool_cards, quick_jump, SITE
 from pages2 import qref, quran_block, card
 
 HUB = "kisah-nabi/"
@@ -43,7 +44,7 @@ def hit_list(n):
             if s2 != s:
                 continue
             tr = n["re"].sub(r"<mark>\1</mark>", e(NB.ayah(s, a)["translation"]))
-            lis.append(f'<li><p class="cref"><a href="/#surah-{s}-ayat-{a}">{e(sname(s))} {s}:{a}</a></p><p>{tr}</p></li>')
+            lis.append(f'<li><p class="cref"><a href="{LK.ayah(s, a)}">{e(sname(s))} {s}:{a}</a></p><p>{tr}</p></li>')
         cnt = len(lis)
         groups.append(f'<details class="zpx"{" open" if len(n["surahs"]) <= 4 else ""}><summary>{s}. {e(sname(s))} · {cnt} ayat</summary>'
                       f'<ul class="hits">{"".join(lis)}</ul></details>')
@@ -85,7 +86,7 @@ def build_pages13(ctx):
                  ["Ulul Azmi", "Ya" if n.get("ulul") else "Tidak"], ["Urutan dalam senarai 25 nabi", f"Ke-{i + 1}"],
                  ["Namanya disebut dalam Al-Quran", f"{kali_txt(n)}, dalam {ns} surah"]]
         if n.get("surah"):
-            facts.append(["Surah bernama sempena", f'<a href="/#surah-{n["surah"]}">Surah {e(sname(n["surah"]))} ({n["surah"]})</a>'])
+            facts.append(["Surah bernama sempena", f'<a href="{LK.surah(n["surah"])}">Surah {e(sname(n["surah"]))} ({n["surah"]})</a>'])
         kisah = "".join(f"<li>{e(t)} <span class=\"nref\">({refs(rs)})</span></li>" for t, rs in n["kisah"])
         lead_kisah = n["kisah"][0][0]
         faq = [(f"Berapa kali nama {nm} disebut dalam Al-Quran?",
@@ -170,11 +171,11 @@ def build_pages13(ctx):
                    for n in rank)
     ulul = [n for n in N if n.get("ulul")]
     named = [n for n in N if n.get("surah")]
-    srows = [[f'<a href="/#surah-{n["surah"]}">Surah {e(sname(n["surah"]))}</a>', str(n["surah"]), f'<a href="/{HUB}{n["slug"]}/">{e(NAMA(n))}</a>'] for n in sorted(named, key=lambda n: n["surah"])]
+    srows = [[f'<a href="{LK.surah(n["surah"])}">Surah {e(sname(n["surah"]))}</a>', str(n["surah"]), f'<a href="/{HUB}{n["slug"]}/">{e(NAMA(n))}</a>'] for n in sorted(named, key=lambda n: n["surah"])]
     in21 = sum(1 for n in N if any(s == 21 for s, _, _ in n["hits"]))
     anam = [n["nama"] for n in N if any((s, a) in NB.ANAM for s, a, _ in n["hits"])]
     assert len(anam) == 18, anam
-    srows.append(['<a href="/#surah-21">Surah Al-Anbiya\'</a>', "21", f"“Para Nabi”: {in21} nabi disebut namanya, serta Nabi Yunus dengan gelaran Zun-Nun"])
+    srows.append(['<a href="/surah-al-anbiya/">Surah Al-Anbiya\'</a>', "21", f"“Para Nabi”: {in21} nabi disebut namanya, serta Nabi Yunus dengan gelaran Zun-Nun"])
     u1 = quran_block([(46, 35)])
     u2 = quran_block([(33, 7)])
     an = quran_block(NB.ANAM)
@@ -191,6 +192,7 @@ def build_pages13(ctx):
     hbody = hero("Kisah 25 Nabi dalam Al-Quran: Ayat, Mukjizat & Kiraan Sebutan",
                  "Senarai 25 nabi dan rasul yang wajib diketahui, berapa kali setiap nama disebut dalam Al-Quran, dan kisah setiap nabi berdasarkan ayatnya.",
                  [("Kisah 25 Nabi", None)])
+    hbody += quick_jump([("senarai", "Senarai 25 nabi"), ("kiraan", "Paling banyak disebut"), ("ulul-azmi", "Ulul Azmi"), ("al-anam", "18 nabi, 4 ayat"), ("surah", "Surah nama nabi"), ("faq", "Soalan lazim")])
     hbody += f'''<div class="wrap mn"><div class="ct">
 <section aria-labelledby="h-jwp">
 <div class="prose">
@@ -222,7 +224,7 @@ def build_pages13(ctx):
 
 <section class="dsec" id="al-anam" aria-labelledby="h-anam">
 <h2 id="h-anam">18 Nabi dalam Empat Ayat (Al-An'am 83–86)</h2>
-{card("ayat-6-83", "Al-An'am 6:83–86", an[0], an[1], an[2], f'<a href="/#surah-6-ayat-83">Al-An\'am 6:83–86</a>')}
+{card("ayat-6-83", "Al-An'am 6:83–86", an[0], an[1], an[2], f'<a href="/surah-al-anam/#ayat-83">Al-An\'am 6:83–86</a>')}
 </section>
 
 <section id="surah" aria-labelledby="h-surah">

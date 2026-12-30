@@ -7,6 +7,7 @@ import json, random, re
 from collections import Counter, defaultdict
 import nama as NM
 import nama_data as ND
+import links as LK
 import plans as P
 from pages import e, faq_html, hero, side, meta_line, tool_cards, table, SITE
 from pages2 import qref, quran_block, card
@@ -42,7 +43,7 @@ def refa(r):
     if not r[8]:
         return ""
     s, a = map(int, r[8].split(":"))
-    return f'<a href="/#surah-{s}-ayat-{a}" title="Perkataan ini terdapat dalam Al-Quran">📖 {e(P.NAMES[s - 1])} {s}:{a}{f" · {r[9]}×" if r[9] > 1 else ""}</a>'
+    return f'<a href="{LK.ayah(s, a)}" title="Perkataan ini terdapat dalam Al-Quran">📖 {e(P.NAMES[s - 1])} {s}:{a}{f" · {r[9]}×" if r[9] > 1 else ""}</a>'
 
 
 def name_card(r, variants):
@@ -161,7 +162,7 @@ def sub_page(g, x, names, LET, by, T_, TMS, share, ad):
 <h2 id="h-jwp" class="sr">Ringkasan</h2>
 <div class="box"><p><strong>Jawapan ringkas:</strong> Nama bayi {w} Islam huruf {x} pilihan editor: {e(lst_txt)}. Senarai penuh {n} nama di bawah; nama bertanda ⭐ telah disemak editor.</p></div>
 {meta_line(T_, TMS)}
-<div class="act"><a class="btn3" href="{jl}">✨ Jana nama penuh {w} huruf {x}</a><a class="btn2" href="/{sub_path(other, x)}">Nama {GW[other]} huruf {x}</a></div>
+<div class="act"><a class="btn3" href="{jl}">✨ Jana nama penuh {w} huruf {x}</a>{f'<a class="btn2" href="/{sub_path(other, x)}">Nama {GW[other]} huruf {x}</a>' if (x, other) in LET else ""}</div>
 {share(SITE + path, f"Nama bayi {w} Islam huruf {x} dengan maksud dan tulisan Arab:")}
 </div></section>
 <section id="senarai" aria-labelledby="h-senarai">
@@ -205,7 +206,7 @@ def m_path(n):
     return f"{PATH}maksud-nama-{slug(n)}/"
 
 
-def maksud_page(name, rs, ed, var, T_, TMS, share, ad):
+def maksud_page(name, rs, ed, var, LET, T_, TMS, share, ad):
     """One page per editor-reviewed name: meaning, Arabic, the Quran ayah where the word occurs, spelling variants,
     pairings and names with a similar meaning. rs = the editor rows with this spelling (one per gender)."""
     r = rs[0]
@@ -221,6 +222,8 @@ def maksud_page(name, rs, ed, var, T_, TMS, share, ad):
     pool = [x for x in same if x[0][0] != name[0] and akey(x[1]) != akey(r[1])]
     pairs = rnd.sample(pool, min(6, len(pool))) if r[7] != "b" else []
     v = [x for x in var.get((akey(r[1]), r[3]), []) if x != name][:8]
+    lg, lx = "P" if g == "P" else "L", name[0].upper()
+    letter = f'<a href="/{sub_path(lg, lx)}">nama bayi {GW[lg]} huruf {lx}</a> · ' if (lx, lg) in LET else ""  # rare letters have no page
     link = lambda x: f'<a href="/{MP[x[0].lower()]}">{e(x[0])}</a>' if x[0].lower() in MP else e(x[0])
     secs = []
     if r[10]:
@@ -273,7 +276,7 @@ def maksud_page(name, rs, ed, var, T_, TMS, share, ad):
 <section id="faq" aria-labelledby="h-faq">
 <h2 id="h-faq">Soalan Lazim</h2>
 {faq_html(faq)}
-<p class="note">Senarai penuh: <a href="/{sub_path("P" if g == "P" else "L", name[0].upper())}">nama bayi {"perempuan" if g == "P" else "lelaki"} huruf {e(name[0].upper())}</a> · <a href="/{PATH}">semua nama bayi Islam</a>.</p>
+<p class="note">Senarai penuh: {letter}<a href="/{PATH}">semua nama bayi Islam</a>.</p>
 </section>
 </div>
 {side(toc, PATH)}
@@ -524,7 +527,7 @@ def build_pages17(ctx):
     MP.clear()
     MP.update({n.lower(): m_path(n) for n in groups})
     assert len({slug(n) for n in groups}) == len(groups), "two names share a slug"
-    mpages = [maksud_page(n, rs, edrows, var, T_, TMS, share, ad) for n, rs in sorted(groups.items())]
+    mpages = [maksud_page(n, rs, edrows, var, LET, T_, TMS, share, ad) for n, rs in sorted(groups.items())]
     subs = [sub_page(g, x, names, LET, by, T_, TMS, share, ad) for (x, g), names in sorted(LET.items(), key=lambda k: (k[0][1], k[0][0]))]
     return [dict(path=PATH, kind="tool", data=False, arabic=True, published=PUB, scripts=["/assets/js/nama.js"],
                  title="Nama Bayi Islam: Penjana Nama, Maksud & Ejaan Arab",

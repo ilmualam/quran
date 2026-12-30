@@ -71,8 +71,8 @@ def rng(a):
 def town_rows(code):
     """Each town of the zone: qibla bearing, distance to the Kaabah and a link to its nearby mosques."""
     out, d = [], MQ.load(code)
-    has = {a[0] for tw, a in zip(d["towns"], MQ.ZONEINFO[code][1]) if tw["m"]} if d else set()
-    base = f"/cari-masjid/{MQ.ZONEINFO[code][0]}/"
+    has = {a[0] for tw, a in zip(d["towns"], MQ.ZONEINFO[code][1]) if tw["m"]} if d and MQ.ready(code) else set()
+    base = MQ.page_url(code)
     for a in MQ.ZONEINFO[code][1]:
         t, la, ln = a[0], a[1], a[2]
         out.append([f"<strong>{e(t)}</strong>", f"{SL.qibla(la, ln):.1f}°", f"{MQ.km(la, ln, *SL.KAABA):,.0f} km".replace(",", "."),
@@ -231,7 +231,7 @@ def build_solat_zones(ctx, AREA, day):
 <h2 id="h-pautan">Berkaitan Zon {code}</h2>
 <ul class="rel sts">
 <li><a href="/{zpath("waktu-berbuka-puasa/", code)}">🌙 Waktu berbuka puasa & imsak {e(t0[0])}</a></li>
-<li><a href="/cari-masjid/{MQ.ZONEINFO[code][0]}/">📍 Masjid & surau zon {code}</a></li>
+<li><a href="{MQ.page_url(code)}">📍 Masjid & surau zon {code}</a></li>
 <li><a href="/waktu-solat/{st}/">🕌 Semua zon {e(name)}</a></li>
 <li><a href="/solat-sunat/solat-dhuha/">☀️ Waktu solat dhuha hari ini</a></li>
 <li><a href="/solat-jamak-qasar/">🚗 Solat jamak & qasar (musafir)</a></li>
@@ -364,7 +364,7 @@ def build_ramadan_zones(ctx, AREA, day):
 <h2 id="h-pautan">Berkaitan Zon {code}</h2>
 <ul class="rel sts">
 <li><a href="/{zpath("waktu-solat/", code)}">🕌 Waktu solat {e(t0[0])} hari ini</a></li>
-<li><a href="/cari-masjid/{MQ.ZONEINFO[code][0]}/">📍 Masjid & surau untuk tarawih</a></li>
+<li><a href="{MQ.page_url(code)}">📍 Masjid & surau untuk tarawih</a></li>
 <li><a href="/zakat-fitrah/{st}/">🌾 Zakat fitrah {e(name)}</a></li>
 <li><a href="/solat-sunat/solat-tarawih/">🌙 Cara solat tarawih</a></li>
 <li><a href="/jadual-khatam-al-quran/#hari=30">📅 Jadual khatam 30 hari</a></li>

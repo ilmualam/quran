@@ -3,6 +3,7 @@ Each page = body HTML (rendered at build time, complete without JavaScript) + JS
 build.py wraps them in tools/layout.html."""
 import json, html, datetime as dt
 from surahs import S
+import links as LK
 import plans as P
 
 SITE = "https://quran.ilmualam.com/"
@@ -46,6 +47,7 @@ TOOLS = [
     ("doa-harian/", "🤲", "Himpunan Doa Harian", "Doa harian daripada hadis, doa Rabbana dan doa para nabi dari Al-Quran, serta ayat amalan."),
     ("zikir-pagi-petang/", "🌅", "Zikir Pagi & Petang", "Zikir pagi petang, selepas solat dan sebelum tidur dengan kaunter dan rujukan hadis."),
     ("belajar-tajwid/", "📘", "Belajar Tajwid", "Hukum nun mati, mim mati, mad dan qalqalah dengan contoh audio, pengesan hukum dan kuiz."),
+    ("belajar/", "🎓", "Pusat Belajar", "Laluan 4 langkah dari huruf hijaiyah ke Iqra', tajwid dan solat, dengan penjejak kemajuan."),
     ("belajar-mengaji/", "🔤", "Belajar Mengaji", "29 huruf hijaiyah dengan makhraj, bentuk sambung dan baris, kuiz huruf dan senarai semak kemajuan."),
     ("belajar-iqra/", "📗", "Belajar Iqra' 1–6", "Latihan Iqra' interaktif tanpa had: baris, mad, tanwin, sukun, qalqalah, alif lam, sabdu dan ayat Juz 30."),
     ("jadual-khatam-al-quran/", "📅", "Jadual Khatam Al-Quran", "Kira berapa muka surat sehari dan jana jadual khatam 30 hari, Ramadan, 7 hari atau tempoh sendiri."),
@@ -64,8 +66,30 @@ TBB_TOOLS = [
 ]
 
 
+# item-count badge of the hub cards. "@key" is counted by build.py (fill_badges) from the pages it really built
+BADGE = {"": "114 Surah", "senarai-juzuk-al-quran/": "@juz Juzuk", "waktu-solat/": "@solat Zon", "cari-masjid/": "@masjid Zon", "doa-harian/": "@doa Doa",
+         "kisah-nabi/": "@nabi Nabi", "haji-umrah/": "@haji Panduan", "solat-sunat/": "@sunat Solat", "zakat-fitrah/": "@fitrah Negeri",
+         "asmaul-husna/": "99 Nama", "belajar/": "4 Langkah", "belajar-mengaji/": "29 Huruf", "belajar-iqra/": "6 Tahap", "cari-ayat-al-quran/": "6,236 Ayat"}
+
+
+def badge(path):
+    t = BADGE.get(path)
+    if not t:
+        return ""
+    if t[0] == "@":
+        key, unit = t[1:].split(" ")
+        t = f"<!--n:{key}--> {unit}"
+    return f' <span class="tc">{t}</span>'
+
+
+def quick_jump(items):
+    """Sticky, sideways-scrolling pill bar for long hub pages on phones and tablets (desktop has the sidebar)."""
+    return ('<nav class="qj" aria-label="Lompat ke bahagian"><ul class="wrap">'
+            + "".join(f'<li><a href="#{a}">{e(n)}</a></li>' for a, n in items) + "</ul></nav>\n")
+
+
 def tool_cards(skip=None, cls="tcards"):
-    li = "".join(f'<li><a href="/{p}"><span class="ti" aria-hidden="true">{i}</span><span class="tn">{e(n)}</span><span class="td">{e(d)}</span></a></li>'
+    li = "".join(f'<li><a href="/{p}"><span class="ti" aria-hidden="true">{i}</span><span class="tn">{e(n)}{badge(p)}</span><span class="td">{e(d)}</span></a></li>'
                  for p, i, n, d in TOOLS if p != skip)
     return f'<ul class="{cls}">{li}</ul>'
 
@@ -107,7 +131,7 @@ def table(head, rows, label, cls=""):
 
 def sref(s, a=None):
     n = P.NAMES[s - 1]
-    return f'<a href="/#surah-{s}' + (f'-ayat-{a}">{e(n)} {s}:{a}</a>' if a else f'">{e(n)}</a>')
+    return f'<a href="{LK.ayah(s, a)}">{e(n)} {s}:{a}</a>' if a else f'<a href="{LK.surah(s)}">{e(n)}</a>'
 
 
 def src_list(items):
@@ -496,7 +520,7 @@ def build_pages(ctx):
         cards = []
         for s, a in refs:
             v = ayat(s, a)
-            cards.append(f'<li><p class="cref"><a href="/#surah-{s}-ayat-{a}">{e(P.NAMES[s - 1])} {s}:{a}</a></p>'
+            cards.append(f'<li><p class="cref"><a href="{LK.ayah(s, a)}">{e(P.NAMES[s - 1])} {s}:{a}</a></p>'
                          f'<p class="car" lang="ar" dir="rtl">{e(v["arabic"])}</p><p>{e(v["translation"])}</p></li>')
         tsec.append(f'<section id="{slug}" aria-labelledby="h-{slug}"><h3 id="h-{slug}">{e(h)}</h3><ul class="hits">{"".join(cards)}</ul></section>')
     chips = [("sabar", "Sabar"), ("rezeki", "Rezeki"), ("ibu bapa", "Ibu bapa"), ("ampun", "Ampun"), ("doa", "Doa"), ("syukur", "Syukur"),
@@ -577,7 +601,7 @@ def build_pages(ctx):
         counts.append(n)
         sur = e(P.NAMES[s1 - 1]) if s1 == s2 else f"{e(P.NAMES[s1 - 1])} – {e(P.NAMES[s2 - 1])} ({s2 - s1 + 1} surah)"
         jrows.append([f'<strong id="juz-{j}"><a href="/juz-{j}/">Juz {j}</a></strong>',
-                      f'<a href="/#surah-{s1}-ayat-{a1}">{e(P.NAMES[s1 - 1])} {s1}:{a1}</a><span class="jar" lang="ar" dir="rtl">{e(arab(s1, a1, 3))}</span>',
+                      f'<a href="{LK.ayah(s1, a1)}">{e(P.NAMES[s1 - 1])} {s1}:{a1}</a><span class="jar" lang="ar" dir="rtl">{e(arab(s1, a1, 3))}</span>',
                       f"{e(P.NAMES[s2 - 1])} {s2}:{a2}", f"{p1}–{p2}", P.num(n), sur])
     jmax, jmin = counts.index(max(counts)) + 1, counts.index(min(counts)) + 1
     sj = []
@@ -603,10 +627,10 @@ def build_pages(ctx):
         ("Apakah itu manzil dalam Al-Quran?",
          "Manzil ialah pembahagian Al-Quran kepada 7 bahagian untuk khatam dalam seminggu, bermula di Al-Fatihah, Al-Ma'idah, Yunus, Al-Isra', Asy-Syu'ara', As-Saffat dan Qaf (singkatan “fami bisyauqin”)."),
     ]
-    j30 = "".join(f'<li><a href="/#surah-{s}">{s}. {e(P.NAMES[s - 1])}</a></li>' for s in range(78, 115))
+    j30 = "".join(f'<li><a href="{LK.surah(s)}">{s}. {e(P.NAMES[s - 1])}</a></li>' for s in range(78, 115))
     body = hero("Senarai 30 Juzuk Al-Quran: Surah & Ayat Permulaan Setiap Juz",
                 "Rujukan lengkap 30 juz: surah dan ayat mula serta tamat, muka surat Mushaf Madinah, bilangan ayat, 15 ayat sajdah dan 7 manzil.",
-                [("Alat", "alat/"), ("Senarai Juzuk", None)])
+                [("Senarai Juzuk", None)])
     body += f'''<div class="wrap mn"><div class="ct">
 <section aria-labelledby="h-jwp">
 <div class="prose">
@@ -655,13 +679,13 @@ def build_pages(ctx):
 </div>
 {side([("senarai", "Jadual 30 juzuk"), ("juz-30-surah", "Surah Juz 30"), ("sajdah", "15 ayat sajdah"), ("manzil", "7 manzil"), ("faq", "Soalan lazim")], "senarai-juzuk-al-quran/")}
 </div>'''
-    jitems = [{"@type": "ListItem", "position": j, "name": f"Juz {j}", "url": f"{SITE}senarai-juzuk-al-quran/#juz-{j}"} for j in range(1, 31)]
+    jitems = [{"@type": "ListItem", "position": j, "name": f"Juz {j}", "url": f"{SITE}juz-{j}/"} for j in range(1, 31)]
     pages.append(dict(
         path="senarai-juzuk-al-quran/", kind="ref", data=False, arabic=True,
         title="Senarai 30 Juzuk Al-Quran: Surah & Ayat Mula Setiap Juz",
         ogtitle="Senarai 30 Juzuk Al-Quran – Surah & Ayat Setiap Juz",
         desc="Senarai lengkap 30 juzuk Al-Quran: surah dan ayat permulaan serta penamat setiap juz, muka surat Mushaf Madinah, bilangan ayat, 15 ayat sajdah dan 7 manzil.",
-        crumbs=[("Alat", "alat/"), ("Senarai 30 Juzuk Al-Quran", None)], body=body, faq=jfaq,
+        crumbs=[("Senarai Juzuk", None)], body=body, faq=jfaq,
         itemlist=dict(name="30 Juzuk Al-Quran", items=jitems),
         about=["Juz (Al-Quran)", "Sujud tilawah", "Al-Quran"],
         llms="Senarai 30 juzuk Al-Quran dengan surah:ayat mula dan tamat, muka surat Mushaf Madinah dan bilangan ayat. Juz 30 bermula An-Naba' 78:1, 37 surah, 564 ayat, muka surat 582–604. Yasin: Juz 22 (ayat 1–27) dan Juz 23 (28–83). Al-Kahfi: Juz 15 (1–74) dan Juz 16 (75–110). 15 tempat sajdah; mazhab Syafi'i: 14 sajdah tilawah, Sad 38:24 sajdah syukur. 7 manzil bermula 1, 5, 10, 17, 26, 37, 50.",
@@ -683,7 +707,7 @@ def build_pages(ctx):
 <h2 id="h-kenapa">Kenapa Alat Ini Berbeza</h2>
 <ul>
 <li><strong>Dikira daripada data sebenar mushaf:</strong> muka surat, juzuk dan ayat dipetakan kepada Mushaf Madinah 604 muka surat, bukan anggaran purata.</li>
-<li><strong>Bersambung terus ke bacaan:</strong> setiap rujukan surah dan ayat membuka pembaca dengan teks Arab, Rumi, terjemahan dan audio 5 qari.</li>
+<li><strong>Bersambung terus ke bacaan:</strong> setiap rujukan surah dan ayat membuka teks penuhnya (Arab, Rumi, terjemahan), dengan butang Dengar untuk audio 5 qari.</li>
 <li><strong>Privasi:</strong> tiada akaun dan tiada borang. Kiraan tasbih dan tanda khatam disimpan dalam pelayar anda sendiri.</li>
 <li><strong>Ringan dan pantas:</strong> tanpa aplikasi berat; pasang ke skrin utama dan guna tanpa internet.</li>
 </ul>
@@ -813,7 +837,7 @@ def build_pages(ctx):
 <h2 id="kesilapan">Laporkan Kesilapan Teks, Terjemahan atau Audio</h2>
 <p>Kami amat menghargai laporan kesilapan kerana ia melibatkan kalam Allah. Sertakan:</p>
 <ul>
-<li>pautan halaman atau rujukan ayat (contohnya <code>quran.ilmualam.com/#surah-36-ayat-12</code> atau 36:12);</li>
+<li>pautan halaman atau rujukan ayat (contohnya <code>quran.ilmualam.com/surah-yasin/#ayat-12</code> atau 36:12);</li>
 <li>apa yang salah (teks Arab, Rumi, terjemahan, audio atau kiraan jadual);</li>
 <li>sumber rujukan jika ada (contohnya mushaf bercetak yang disahkan).</li>
 </ul>
@@ -855,7 +879,7 @@ def build_pages(ctx):
 <h2 id="penggunaan">2. Penggunaan Yang Dibenarkan</h2>
 <ul>
 <li>Membaca, mendengar, mencetak jadual dan berkongsi pautan untuk tujuan peribadi, keluarga, pendidikan, masjid dan surau.</li>
-<li>Memaut ke mana-mana halaman, termasuk pautan terus ke ayat (contohnya <code>/#surah-36-ayat-1</code>).</li>
+<li>Memaut ke mana-mana halaman, termasuk pautan terus ke ayat (contohnya <code>/surah-yasin/#ayat-1</code>).</li>
 <li>Tidak dibenarkan: menyalin kandungan artikel atau halaman secara pukal ke laman lain, mengubah teks Al-Quran, menggunakan laman ini untuk tujuan yang menghina agama, atau mengganggu operasi laman (contohnya permintaan automatik berlebihan).</li>
 </ul>
 

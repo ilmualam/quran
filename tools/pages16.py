@@ -7,6 +7,7 @@ Z_TIDUR) and solat recitations from ibadah2.py (BACAAN), each with its book and 
 kind="tool" so alat.js adds the copy buttons and the daily zikir counters (same ids as /zikir-pagi-petang/)."""
 import ibadah as I
 import ibadah2 as I2
+import links as LK
 import plans as P
 import rumi_ms as RM
 from pages import e, faq_html, hero, side, meta_line, table, tool_cards, SITE
@@ -21,7 +22,7 @@ def q_item(id_, title, refs, src, note="", n=None):
     ar, ru, mn = quran_block(refs)
     s, a = refs[0]
     rng = f"{P.NAMES[s - 1]} {s}:{a}" + (f"–{refs[-1][1]}" if len(refs) > 1 else "")
-    link = f'<a href="/#surah-{s}-ayat-{a}">{e(rng)}</a>'
+    link = f'<a href="{LK.ayah(s, a)}">{e(rng)}</a>'
     return card(id_, title, ar, ru, mn, f"{e(src)} · {link}" if src else link, extra=note, counter=n, cls="dw zw" if n else "dw")
 
 
@@ -249,6 +250,59 @@ PAGES = [
 ]
 
 
+# directory on /doa-harian/: every standalone doa page, grouped by when it is needed. (key, heading, [(path, icon, label, when)])
+DOA_GROUPS = [
+    ("solat", "Solat & Wuduk", [
+        ("doa-qunut/", "🤲", "Doa Qunut", "Rakaat kedua solat Subuh"),
+        ("doa-iftitah/", "🕋", "Doa Iftitah", "Selepas takbiratul ihram"),
+        ("tahiyat-akhir/", "☝️", "Tahiyat Akhir", "Duduk terakhir sebelum salam"),
+        ("doa-selepas-solat/", "📿", "Selepas Solat", "Wirid dengan kaunter"),
+        ("doa-selepas-wuduk/", "💧", "Selepas Wuduk", "Sebaik selesai berwuduk"),
+        ("doa-masuk-masjid/", "🕌", "Masuk Masjid", "Masuk dan keluar masjid")]),
+    ("rutin", "Rutin Harian", [
+        ("doa-bangun-tidur/", "🌅", "Bangun Tidur", "Sebaik terjaga"),
+        ("doa-sebelum-tidur/", "🌙", "Sebelum Tidur", "Doa dan amalan malam"),
+        ("doa-makan/", "🍽️", "Doa Makan", "Sebelum dan selepas makan"),
+        ("doa-masuk-tandas/", "🚪", "Masuk Tandas", "Masuk dan keluar tandas"),
+        ("doa-keluar-rumah/", "🏠", "Keluar Rumah", "Ketika melangkah keluar"),
+        ("doa-naik-kenderaan/", "🚗", "Naik Kenderaan", "Memandu dan musafir"),
+        ("doa-ketika-hujan/", "🌧️", "Ketika Hujan", "Hujan, guruh dan selepasnya")]),
+    ("hajat", "Hajat & Ketenangan", [
+        ("doa-sapu-jagat/", "✨", "Sapu Jagat", "Kebaikan dunia dan akhirat"),
+        ("doa-murah-rezeki/", "🌾", "Murah Rezeki", "Memohon rezeki yang halal"),
+        ("doa-hilangkan-resah/", "🌿", "Hilangkan Resah", "Ketika runsing dan sedih"),
+        ("doa-belajar/", "📖", "Doa Belajar", "Ilmu dan peperiksaan"),
+        ("doa-taubat/", "🕊️", "Doa Taubat", "Istighfar dan syarat taubat"),
+        ("doa-nabi-yunus/", "🐋", "Doa Nabi Yunus", "Ketika dalam kesempitan")]),
+    ("keluarga-kesihatan", "Keluarga & Kesihatan", [
+        ("doa-untuk-ibu-bapa/", "👪", "Untuk Ibu Bapa", "Masih hidup atau telah tiada"),
+        ("doa-minta-zuriat/", "👶", "Minta Zuriat", "Doa Nabi Zakaria dan Ibrahim"),
+        ("doa-pelindung-anak/", "🛡️", "Pelindung Anak", "Daripada gangguan dan ain"),
+        ("doa-orang-sakit/", "🩺", "Orang Sakit", "Ketika menziarahi pesakit"),
+        ("doa-ditimpa-musibah/", "🤍", "Ditimpa Musibah", "Ketika kehilangan dan ujian"),
+        ("doa-ziarah-kubur/", "🪦", "Ziarah Kubur", "Salam kepada ahli kubur")]),
+    ("ayat-pilihan", "Ayat Pilihan", [
+        ("ayat-kursi/", "📜", "Ayat Kursi", "Al-Baqarah ayat 255"),
+        ("amanar-rasul/", "📜", "Amanar Rasul", "Al-Baqarah ayat 285–286")]),
+]
+
+
+def doa_items():
+    items = [x for _, _, g in DOA_GROUPS for x in g]
+    return [{"@type": "ListItem", "position": i, "name": n, "url": SITE + p} for i, (p, _, n, _) in enumerate(items, 1)]
+
+
+def doa_directory():
+    import pages18
+    have = sorted(p for _, _, g in DOA_GROUPS for p, *_ in g)
+    assert have == sorted(p for p, _ in PAGES + pages18.PAGES), "add the new doa page to DOA_GROUPS"
+    secs = "".join(f'<h3 class="dsh" id="{k}">{e(h)} <span class="tc">{len(g)} doa</span></h3><ul class="tcards sm">'
+                   + "".join(f'<li><a href="/{p}"><span class="ti" aria-hidden="true">{i}</span><span class="tn">{e(n)}</span><span class="td">{e(d)}</span></a></li>' for p, i, n, d in g)
+                   + "</ul>" for k, h, g in DOA_GROUPS)
+    return (f'<section id="doa-khusus" aria-labelledby="h-dk"><h2 id="h-dk">Pilih Doa Mengikut Keperluan</h2>'
+            f'<p class="note">{len(have)} halaman, setiap satu dengan teks Arab, Rumi, maksud dan rujukan.</p>{secs}</section>')
+
+
 def build_pages16(ctx):
     import pages18  # the second batch of doa pages; both batches list each other under "Doa lain"
     return build_doa(PAGES, ctx, PUB, PAGES + pages18.PAGES)
@@ -275,7 +329,7 @@ def build_doa(pages, ctx, pub, related):
                 secs.append(f'<section class="dsec" id="{sid}" aria-labelledby="h-{sid}"><h2 id="h-{sid}">{h}</h2>{html}{note}</section>')
             if len(secs) == 1:
                 secs.append(ad(0))
-        toc = [(sid, h or ("Wirid" if sid == "wirid" else "Amalan")) for sid, h, _ in d["sections"]] + [("faq", "Soalan lazim"), ("lain", "Doa lain")]
+        toc = [(sid, h or ("Wirid" if sid == "wirid" else "Amalan")) for sid, h, _ in d["sections"]] + [("faq", "Soalan lazim"), ("doa-lain", "Doa lain")]
         others = "".join(f'<li><a href="/{p}">{e(names[p])}</a></li>' for p, _ in related if p != path)
         crumb_hub = ("Doa Harian", "doa-harian/")
         body = hero(e(d["h1"]), e(d["lead"]), [crumb_hub, (names[path], None)])
@@ -294,8 +348,8 @@ def build_doa(pages, ctx, pub, related):
 {faq_html(d["faq"])}
 </section>
 
-<section id="lain" aria-labelledby="h-lain">
-<h2 id="h-lain">Doa dan Bacaan Lain</h2>
+<section id="doa-lain" aria-labelledby="h-dl">
+<h2 id="h-dl">Doa dan Bacaan Lain</h2>
 <ul class="rel sts">{others}</ul>
 <p class="note"><a href="/doa-harian/">Semua doa harian</a> · <a href="/zikir-pagi-petang/">Zikir pagi & petang</a> · <a href="/belajar-solat/">Cara solat lengkap</a> · <a href="/surah-yasin/">Surah Yasin</a></p>
 </section>

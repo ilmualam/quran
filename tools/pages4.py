@@ -4,10 +4,12 @@ import json, math, datetime as dt
 import ibadah2 as I2
 import ramadan as R
 import solat as SL
+import links as LK
 import plans as P
 from pages import e, faq_html, hero, side, meta_line, table, tool_cards, SITE, TBB
 from pages2 import card, ayah, quran_block, qref
 from pages3 import areas, zpath
+from pages23 import step_nav
 
 PUB = "2026-10-18"
 J = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
@@ -160,7 +162,7 @@ def build_ramadan(ctx):
               f"Di Kuala Lumpur, waktu berbuka puasa (Maghrib) antara <strong>{SL.hm(min(mag))} dan {SL.hm(max(mag))}</strong> dan imsak 10 minit sebelum Subuh. Pilih zon anda di atas untuk jadual 30 hari.")
     body = hero(f"Waktu Berbuka Puasa {yr} & Jadual Imsak Ramadan {y}H",
                 f"Jadual imsakiyah 30 hari bagi semua {len(zones)} zon JAKIM: imsak, sahur, berbuka (Maghrib), tempoh puasa, kiraan detik ke berbuka dan penanda puasa harian.",
-                [("Alat", "alat/"), ("Waktu Berbuka Puasa", None)])
+                [("Waktu Berbuka Puasa", None)])
     body += f'''<div class="wrap mn"><div class="ct">
 {tool}
 
@@ -235,7 +237,7 @@ def build_ramadan(ctx):
     pages.append(dict(path="waktu-berbuka-puasa/", kind="tool", data=False, arabic=True, published=PUB,
                       extra_data=f'<script type="application/json" id="rd">{data}</script>',
                       title=title, ogtitle=f"Waktu Berbuka Puasa & Imsak Ramadan {yr}", desc=desc,
-                      crumbs=[("Alat", "alat/"), ("Waktu Berbuka Puasa", None)], body=body, faq=faq,
+                      crumbs=[("Waktu Berbuka Puasa", None)], body=body, faq=faq,
                       app=dict(name=f"Jadual Imsakiyah Ramadan {y}H", features=[f"Semua {len(zones)} zon waktu solat JAKIM", "Jadual 30 hari: imsak, Subuh, Maghrib (berbuka), Isyak", "Kiraan detik ke berbuka dan imsak", "Penanda puasa harian dan kiraan qada", "Peringatan kalendar (.ics) berbuka dan imsak", "Niat puasa dan doa berbuka"]),
                       about=["Ramadan", "Puasa", "Iftar", "Sahur"],
                       llms=f"Jadual waktu berbuka puasa dan imsak Ramadan {y}H ({yr}) bagi semua {len(zones)} zon JAKIM. 1 Ramadan {'(rasmi takwim JAKIM)' if s['official'] else '(jangkaan, imkanur rukyah MABIMS)'}: {s['start'].isoformat()}; Aidilfitri: {eid.isoformat()}. Kuala Lumpur (WLY01): berbuka {SL.hm(min(mag))}–{SL.hm(max(mag))}. Imsak = Subuh − 10 minit. Termasuk niat puasa, doa berbuka (Abu Daud 2357), malam ganjil Lailatul Qadar, perkara membatalkan puasa dan fidyah."))
@@ -402,7 +404,7 @@ def build_solat(ctx):
     ]
     body = hero("Cara Solat Lengkap: Bacaan, Niat & Langkah demi Langkah",
                 "Panduan solat fardu lima waktu mengikut mazhab Syafi'i: setiap pergerakan dengan bacaan Arab, Rumi dan maksud, rukun solat, sujud sahwi dan kalkulator solat qada.",
-                [("Alat", "alat/"), ("Belajar Solat", None)])
+                [("Belajar", "belajar/"), ("Belajar Solat", None)])
     body += f'''<div class="wrap mn"><div class="ct">
 <section id="panduan" class="tool" aria-labelledby="h-pan">
 <h2 id="h-pan">🕌 Panduan Solat Langkah demi Langkah</h2>
@@ -470,6 +472,7 @@ def build_solat(ctx):
 {faq_html(faq)}
 </section>
 {ad(1)}
+{step_nav("belajar-solat/")}
 <section aria-labelledby="h-rel"><h2 id="h-rel">Alat Lain</h2>{tool_cards("belajar-solat/")}</section>
 </div>
 {side([("panduan", "Panduan langkah demi langkah"), ("niat", "Niat solat"), ("bacaan", "Bacaan dalam solat"), ("rukun", "Rukun solat"), ("syarat", "Syarat sah"), ("batal", "Membatalkan solat"), ("sahwi", "Sujud sahwi"), ("qada", "Kalkulator qada"), ("faq", "Soalan lazim")], "belajar-solat/")}
@@ -479,7 +482,7 @@ def build_solat(ctx):
                  title="Cara Solat Lengkap: Bacaan, Niat & Langkah Solat Fardu",
                  ogtitle="Cara Solat Lengkap – Bacaan & Langkah demi Langkah",
                  desc="Cara solat fardu lengkap mengikut mazhab Syafi'i: niat 5 waktu, bacaan Arab-Rumi-maksud setiap rukun, panduan langkah demi langkah dan kalkulator qada.",
-                 crumbs=[("Alat", "alat/"), ("Belajar Solat", None)], body=body, faq=faq,
+                 crumbs=[("Belajar", "belajar/"), ("Belajar Solat", None)], body=body, faq=faq,
                  app=dict(name="Panduan Solat Langkah demi Langkah", features=["Panduan interaktif solat Subuh, Zohor, Asar, Maghrib dan Isyak", "Bacaan Arab, Rumi dan maksud setiap rukun", "Niat solat fardu lima waktu", "13 rukun solat dan sujud sahwi", "Kalkulator solat qada"]),
                  about=["Solat", "Salah", "Mazhab Syafi'i"],
                  llms="Cara solat fardu mengikut mazhab Syafi'i: niat 5 waktu (usolli…), takbiratul ihram, doa iftitah (Muslim 601, 771), Al-Fatihah, rukuk (Abu Daud 870), iktidal (Muslim 476), qunut Subuh (Abu Daud 1425), sujud, duduk antara dua sujud (At-Tirmizi 284), tahiyat awal/akhir (Muslim 403), selawat Ibrahimiyyah (Al-Bukhari 3370), salam. 13 rukun, syarat sah, perkara membatalkan, sujud sahwi, kalkulator qada (17 rakaat sehari).")]
@@ -511,7 +514,7 @@ def build_iqra(ctx):
     ]
     body = hero("Belajar Iqra' 1–6 Online: Latihan Membaca Al-Quran",
                 "Latihan interaktif mengikut 6 tahap Iqra': huruf berbaris, mad, tanwin, sukun, qalqalah, alif lam, sabdu hingga ayat Al-Quran. Jana latihan baharu tanpa had.",
-                [("Alat", "alat/"), ("Belajar Iqra'", None)])
+                [("Belajar", "belajar/"), ("Belajar Iqra'", None)])
     body += f'''<div class="wrap mn"><div class="ct">
 <section id="latih" class="tool" aria-labelledby="h-latih">
 <h2 id="h-latih">📗 Latihan Iqra' Interaktif</h2>
@@ -545,7 +548,7 @@ def build_iqra(ctx):
 <li><strong>Sedikit tetapi setiap hari.</strong> 15 minit sehari lebih berkesan daripada 2 jam seminggu sekali.</li>
 <li><strong>Jangan naik tahap terlalu cepat.</strong> Naik ke tahap seterusnya hanya apabila boleh membaca halaman semasa dengan lancar dan betul.</li>
 <li><strong>Bertalaqqi dengan guru.</strong> Makhraj dan panjang pendek bacaan hanya dapat diperbetulkan oleh guru yang mendengar bacaan anda.</li>
-<li><strong>Dengar bacaan qari.</strong> Selepas Iqra' 6, dengar dan ikut bacaan surah pendek dalam <a href="/#surah-78">Juz 30</a> ayat demi ayat.</li>
+<li><strong>Dengar bacaan qari.</strong> Selepas Iqra' 6, dengar dan ikut bacaan surah pendek dalam <a href="/surah-an-naba/">Juz 30</a> ayat demi ayat.</li>
 </ol>
 <p>Untuk mengenal huruf dan makhraj terlebih dahulu, mulakan dengan <a href="/belajar-mengaji/">Belajar Mengaji: Huruf Hijaiyah</a>. Selepas Iqra', sambung dengan <a href="/belajar-tajwid/">Belajar Tajwid</a>.</p>
 </div>
@@ -556,6 +559,7 @@ def build_iqra(ctx):
 {faq_html(faq)}
 </section>
 {ad(1)}
+{step_nav("belajar-iqra/")}
 <section aria-labelledby="h-rel"><h2 id="h-rel">Alat Lain</h2>{tool_cards("belajar-iqra/")}</section>
 </div>
 {side([("latih", "Latihan interaktif"), ("tahap", "6 tahap Iqra'"), ("tips", "Cara belajar"), ("faq", "Soalan lazim")], "belajar-iqra/")}
@@ -565,7 +569,7 @@ def build_iqra(ctx):
                  title="Belajar Iqra' 1–6 Online: Latihan Membaca Al-Quran Percuma",
                  ogtitle="Belajar Iqra' 1–6 Online – Latihan Interaktif",
                  desc="Latihan Iqra' 1 hingga 6 percuma: huruf berbaris, mad, tanwin, sukun, qalqalah, alif lam dan sabdu, dijana tanpa had dengan rumi, serta ayat Juz 30.",
-                 crumbs=[("Alat", "alat/"), ("Belajar Iqra'", None)], body=body, faq=faq,
+                 crumbs=[("Belajar", "belajar/"), ("Belajar Iqra'", None)], body=body, faq=faq,
                  app=dict(name="Latihan Iqra' 1–6", features=["6 tahap mengikut kaedah Iqra'", "Latihan dijana tanpa had", "Rumi tersembunyi untuk menguji bacaan", "Suara Arab peranti (jika ada)", "Penanda tahap selesai", "Ayat Juz 30 untuk Iqra' 6"]),
                  about=["Iqra'", "Membaca Al-Quran", "Huruf hijaiyah"],
                  llms="Belajar Iqra' 1–6: tahap 1 huruf berbaris atas; 2 huruf bersambung dan mad alif; 3 kasrah, dhammah, mad ya/wau; 4 tanwin, sukun, qalqalah (ق ط ب ج د); 5 alif lam qamariah/syamsiah, sabdu, waqaf; 6 ayat Al-Quran (Juz 30). Latihan dijana secara rawak dengan rumi; bukan salinan buku Iqra' (K.H. As'ad Humam).")]
@@ -597,7 +601,7 @@ def build_mengaji(ctx):
     ]
     body = hero("Belajar Mengaji: Huruf Hijaiyah, Makhraj & Kuiz",
                 "Mula mengaji dari asas: 29 huruf hijaiyah dengan nama, makhraj, bentuk sambung dan baris, kuiz 4 mod, serta senarai semak kemajuan hingga boleh membaca Al-Quran.",
-                [("Alat", "alat/"), ("Belajar Mengaji", None)])
+                [("Belajar", "belajar/"), ("Belajar Mengaji", None)])
     body += f'''<div class="wrap mn"><div class="ct">
 <section id="huruf" class="tool" aria-labelledby="h-huruf">
 <h2 id="h-huruf">🔤 29 Huruf Hijaiyah Interaktif</h2>
@@ -631,7 +635,7 @@ def build_mengaji(ctx):
 <h2 id="h-kem">✅ Senarai Semak Kemajuan Mengaji</h2>
 <p class="prog" id="msp">0 / {len(I2.MILESTONES)} selesai</p>
 <ul class="msl" id="msl">{ms}</ul>
-<p class="note">Tanda disimpan dalam pelayar ini. Langkah seterusnya: <a href="/belajar-iqra/">Latihan Iqra'</a> · <a href="/belajar-tajwid/">Belajar Tajwid</a> · <a href="/#surah-1">Al-Fatihah dengan audio</a>.</p>
+<p class="note">Tanda disimpan dalam pelayar ini. Langkah seterusnya: <a href="/belajar-iqra/">Latihan Iqra'</a> · <a href="/belajar-tajwid/">Belajar Tajwid</a> · <a href="/surah-al-fatihah/">Al-Fatihah dengan audio</a>.</p>
 </section>
 
 <section id="langkah" aria-labelledby="h-langkah">
@@ -641,7 +645,7 @@ def build_mengaji(ctx):
 <li><strong>Minggu pertama: huruf.</strong> Kenal bentuk dan nama 29 huruf menggunakan grid dan kuiz di atas. Beri perhatian kepada huruf yang hampir sama (ب ت ث, ج ح خ, د ذ, ر ز, س ش, ص ض, ط ظ, ع غ).</li>
 <li><strong>Makhraj.</strong> Sebut setiap huruf dengan baris atas dari tempat keluarnya yang betul, terutama huruf halqi (ء ه ع ح غ خ) dan huruf tebal (خ ص ض غ ط ق ظ).</li>
 <li><strong>Baris dan bacaan bersambung.</strong> Ikut tahap <a href="/belajar-iqra/">Iqra' 1 hingga 5</a>: baris, mad, tanwin, sukun, qalqalah, alif lam dan sabdu.</li>
-<li><strong>Surah pendek.</strong> Mulakan dengan Al-Fatihah, kemudian <a href="/#surah-112">Al-Ikhlas</a>, <a href="/#surah-113">Al-Falaq</a>, <a href="/#surah-114">An-Nas</a> dan surah lain dalam <a href="/senarai-juzuk-al-quran/">Juz 30</a>, sambil mendengar qari ayat demi ayat.</li>
+<li><strong>Surah pendek.</strong> Mulakan dengan Al-Fatihah, kemudian <a href="/surah-al-ikhlas/">Al-Ikhlas</a>, <a href="/surah-al-falaq/">Al-Falaq</a>, <a href="/surah-an-nas/">An-Nas</a> dan surah lain dalam <a href="/senarai-juzuk-al-quran/">Juz 30</a>, sambil mendengar qari ayat demi ayat.</li>
 <li><strong>Tajwid.</strong> Pelajari hukum nun mati, mim mati dan mad dalam <a href="/belajar-tajwid/">Belajar Tajwid</a>, kemudian rancang <a href="/jadual-khatam-al-quran/">khatam pertama</a> anda.</li>
 </ol>
 </div>
@@ -652,6 +656,7 @@ def build_mengaji(ctx):
 {faq_html(faq)}
 </section>
 {ad(1)}
+{step_nav("belajar-mengaji/")}
 <section aria-labelledby="h-rel"><h2 id="h-rel">Alat Lain</h2>{tool_cards("belajar-mengaji/")}</section>
 </div>
 {side([("huruf", "Huruf hijaiyah"), ("kuiz", "Kuiz huruf"), ("makhraj", "Makhraj huruf"), ("baris", "Baris & tanda"), ("kemajuan", "Senarai semak"), ("langkah", "Pelan dewasa"), ("faq", "Soalan lazim")], "belajar-mengaji/")}
@@ -661,7 +666,7 @@ def build_mengaji(ctx):
                  title="Belajar Mengaji Dewasa: Huruf Hijaiyah, Makhraj & Kuiz",
                  ogtitle="Belajar Mengaji – Huruf Hijaiyah, Makhraj & Kuiz",
                  desc="Belajar mengaji dari asas: 29 huruf hijaiyah dengan nama, makhraj, bentuk sambung dan baris, kuiz 4 mod, pelan untuk dewasa dan senarai semak kemajuan.",
-                 crumbs=[("Alat", "alat/"), ("Belajar Mengaji", None)], body=body, faq=faq,
+                 crumbs=[("Belajar", "belajar/"), ("Belajar Mengaji", None)], body=body, faq=faq,
                  app=dict(name="Belajar Mengaji: Huruf Hijaiyah", features=["29 huruf hijaiyah dengan nama dan makhraj", "Bentuk awal, tengah dan akhir", "Bacaan setiap baris, tanwin, sukun dan sabdu", "Kuiz 4 mod dengan markah terbaik", "Senarai semak 12 langkah kemajuan"]),
                  about=["Huruf hijaiyah", "Makhraj", "Membaca Al-Quran"],
                  llms="Belajar mengaji: 29 huruf hijaiyah (alif hingga ya, termasuk hamzah) dengan nama Melayu, makhraj (Al-Jauf, Al-Halq, Al-Lisan, Asy-Syafatan, Al-Khaisyum), bentuk sambung (huruf tidak bersambung ke kiri: ا د ذ ر ز و ء), baris (fathah, kasrah, dhammah, sukun, tanwin, syaddah, mad), kuiz dan pelan 5 langkah untuk dewasa.")]

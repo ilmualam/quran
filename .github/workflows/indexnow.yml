@@ -1,16 +1,16 @@
 # Tells Bing (and the other IndexNow engines: Yandex, Seznam, Naver; Bing also feeds ChatGPT search and Copilot) which pages
 # changed, right after a push to main deploys. Only the HTML files that the push changed are sent, so the daily "hari ini"
 # refresh (pushed by github-actions, which does not trigger this workflow) is not re-submitted every day. Google does not
-# use IndexNow; it reads sitemap.xml. The key file 19666f43a81a722aff67058f62e622a5.txt at the site root proves ownership (public by design).
+# use IndexNow; it reads the sitemap index (sitemap.xml -> sitemap-<topic>.xml). The key file 19666f43a81a722aff67058f62e622a5.txt at the site root proves ownership (public by design).
 name: IndexNow ping
 on:
   push:
     branches: [main]
-    paths: ["**.html", "sitemap.xml"]
+    paths: ["**.html", "sitemap*.xml"]
   workflow_dispatch:
     inputs:
       all:
-        description: "Submit every URL in sitemap.xml (use once after big launches)"
+        description: "Submit every URL in the sitemaps (use once after big launches)"
         type: boolean
         default: false
 permissions:
@@ -31,14 +31,16 @@ jobs:
           ALL: ${{ github.event.inputs.all }}
           BEFORE: ${{ github.event.before }}
         run: |
+          # sitemap.xml is an index: the page URLs are in the child sitemaps it lists
+          grep -o '<loc>[^<]*' sitemap.xml | sed 's#.*/##' | xargs grep -ho '<loc>[^<]*' | sed 's/<loc>//' > sm.txt
+          [ -s sm.txt ] || { echo "::error::no page URL found in the child sitemaps"; exit 1; }
           if [ "$ALL" = "true" ]; then
-            grep -o '<loc>[^<]*' sitemap.xml | sed 's/<loc>//' > urls.txt
+            cp sm.txt urls.txt
           else
             base="$BEFORE"; git cat-file -e "$base^{commit}" 2>/dev/null || base="HEAD~1"
             git diff --name-only --diff-filter=AM "$base" HEAD -- '*.html' | grep -v '^tools/' | grep -v '^404.html$' \
-              | sed -e 's#index\.html$##' -e "s#^#https://$HOST/#" > urls.txt || true
+              | sed -e 's#index\.html$##' -e 's#\.html$##' -e "s#^#https://$HOST/#" > urls.txt || true
             # keep only URLs that are in the sitemap (indexable pages)
-            grep -o '<loc>[^<]*' sitemap.xml | sed 's/<loc>//' > sm.txt
             grep -Fxf sm.txt urls.txt > u.txt || true; mv u.txt urls.txt
           fi
           head -n 10000 urls.txt > u.txt; mv u.txt urls.txt
