@@ -541,7 +541,7 @@ ok(pg.errs.length===0,'zakat state no errors '+pg.errs);}
 
 // khatam link -> static surah page at that ayah; its "Dengar" button opens the reader there
 pg=await open('jadual-khatam-al-quran/');
-await pg.click('#kt tbody tr:nth-child(2) a');await pg.waitForURL(/surah-al-baqarah\/#ayat-142$/);
+await pg.click('#kt tbody tr:nth-child(2) a');await pg.waitForURL(/surah-al-baqarah\/#ayat-142$/,{waitUntil:'commit'});
 ok(await pg.isVisible('#ayat-142'),'khatam link opens the static surah page '+pg.url());
 await pg.click('#ayat-142 [data-dengar]');await pg.waitForSelector('dialog.rd[open]');await pg.waitForFunction(()=>document.querySelector('dialog.rd #ayat-142'));
 ok(pg.url().endsWith('/#surah-2-ayat-142'),'Dengar button opens the reader '+pg.url());
@@ -551,8 +551,9 @@ pg=await open('');
 ok((await pg.$$eval('#grid a.m',a=>a.filter(x=>/^\/surah-[a-z0-9-]+\/$/.test(x.getAttribute('href'))).length))===114,'home: 114 path-based surah links');
 await pg.click('#grid li[data-n="36"] a.m');await pg.waitForSelector('dialog.rd[open]');
 ok(pg.url().endsWith('/#surah-36'),'home card opens the reader '+pg.url());
+// 'commit': only the address matters here; a slow live ad can hold back the tab's load event for over 30 s
 {const pg2=await open('');const [tab]=await Promise.all([ctx.waitForEvent('page'),pg2.click('#grid li[data-n="36"] a.m',{modifiers:['Control']})]);
-await tab.waitForURL(/surah-yasin\/$/);ok(true,'home card Ctrl+click opens the static page in a new tab');await tab.close();}
+await tab.waitForURL(/surah-yasin\/$/,{waitUntil:'commit'});ok(true,'home card Ctrl+click opens the static page in a new tab');await tab.close();}
 // copy-anchor button
 await ctx.grantPermissions(['clipboard-read','clipboard-write']);
 pg=await open('surah-al-ikhlas/');await pg.click('#ayat-2 .cpa');
