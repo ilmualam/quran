@@ -551,9 +551,12 @@ pg=await open('');
 ok((await pg.$$eval('#grid a.m',a=>a.filter(x=>/^\/surah-[a-z0-9-]+\/$/.test(x.getAttribute('href'))).length))===114,'home: 114 path-based surah links');
 await pg.click('#grid li[data-n="36"] a.m');await pg.waitForSelector('dialog.rd[open]');
 ok(pg.url().endsWith('/#surah-36'),'home card opens the reader '+pg.url());
-// 'commit': only the address matters here; a slow live ad can hold back the tab's load event for over 30 s
-{const pg2=await open('');const [tab]=await Promise.all([ctx.waitForEvent('page'),pg2.click('#grid li[data-n="36"] a.m',{modifiers:['Control']})]);
-await tab.waitForURL(/surah-yasin\/$/,{waitUntil:'commit'});ok(true,'home card Ctrl+click opens the static page in a new tab');await tab.close();}
+for(let n=1;n<=8;n++){const pg2=await open('');const log=[];const onPage=x=>{log.push('page '+x.url());x.on('framenavigated',f=>f===x.mainFrame()&&log.push('nav '+f.url()));x.on('requestfailed',r=>r.isNavigationRequest()&&log.push('failed '+r.url()+' '+r.failure()?.errorText))};ctx.on('page',onPage);
+await pg2.evaluate(()=>addEventListener('click',e=>{window.__hit=(e.target.closest('a')||e.target).outerHTML.slice(0,120)+' ctrl='+e.ctrlKey;setTimeout(()=>window.__hit+=' prevented='+e.defaultPrevented)},true));
+await pg2.click('#grid li[data-n="36"] a.m',{modifiers:['Control']});
+let tab=null;for(let k=0;k<80&&!tab;k++){tab=ctx.pages().find(x=>/surah-yasin\/$/.test(x.url()));if(!tab)await pg2.waitForTimeout(100)}
+ok(tab,'home card Ctrl+click opens the static page in a new tab ('+n+') | clicked '+await pg2.evaluate(()=>window.__hit)+' | '+pg2.url()+' | '+log.join(', '));
+ctx.off('page',onPage);await tab?.close();await pg2.close()}
 // copy-anchor button
 await ctx.grantPermissions(['clipboard-read','clipboard-write']);
 pg=await open('surah-al-ikhlas/');await pg.click('#ayat-2 .cpa');
