@@ -27,6 +27,10 @@ from pages19 import build_pages19
 from pages20 import build_pages20
 from pages21 import build_pages21
 from pages22 import build_pages22
+from pages23 import build_pages23
+import links as LK
+import masjid
+import sitemaps
 from urllib.parse import quote, urlparse
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -34,6 +38,7 @@ SCR = os.path.dirname(os.path.abspath(__file__))
 SITE = "https://quran.ilmualam.com/"
 MAIN = "https://www.ilmualam.com/"
 TODAY = "2026-10-18"
+DATE_TOK = "@@LASTMOD@@"  # replaced by stamp() once the page body, and so its content hash, is known
 BULAN = ["Januari", "Februari", "Mac", "April", "Mei", "Jun", "Julai", "Ogos", "September", "Oktober", "November", "Disember"]
 TODAYMS = f"{int(TODAY[8:])} {BULAN[int(TODAY[5:7]) - 1]} {TODAY[:4]}"
 OGIMG = "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhJxqp-Slnk0sIXWrsKrRUlkwOb7NZPN-JVM3fRd5hg4RN6Ppx9k2X0jMNzMhz3Z6JS1vXNpZqEBCA4MyAuwJDs_FZD6wbPG-YiL2_znJmH6880F69I_bZbxUw7HT7xCM79S9KF_MrPcmXLHNPkpyxQiXRHSx0OhfIEyxqiVbOQ142DUKEDaS8BnNzss44/w1200-h630-p-k-no-nu/al-quran-online-baca-digital.webp"
@@ -81,14 +86,14 @@ for n in range(1, 115):
     art = f'<span class="x">{" · ".join(links)}</span>' if links else ""
     cards.append(
         f'<li class="sc" data-n="{n}" data-t="{kind}" data-q="{e(q)}" data-ar="{e(ar)}" data-name="{e(ru)}" data-mean="{e(mean)}" data-ayat="{AYAT[n]}" data-meta="{meta}">'
-        f'<a class="m" href="#surah-{n}"><span class="num">{n}</span><span class="nm">{e(ru)}</span>'
+        f'<a class="m" href="{LK.surah(n)}"><span class="num">{n}</span><span class="nm">{e(ru)}</span>'
         f'<span class="sa" lang="ar" dir="rtl">{e(ar)}</span>'
         f'<span class="sd">{e(mean)} · {AYAT[n]} ayat · {meta}</span></a>{art}</li>'
     )
-    items.append({"@type": "ListItem", "position": n, "name": f"Surah {ru}", "url": SITE + SURAH_PAGE[n] if n in SURAH_INDEXED else URLS.get(n, f"{SITE}#surah-{n}")})
+    items.append({"@type": "ListItem", "position": n, "name": f"Surah {ru}", "url": SITE + SURAH_PAGE[n] if n in SURAH_INDEXED else URLS.get(n, SITE + SURAH_PAGE[n])})
 GRID = "\n".join(cards)
 
-POP = "".join(f'<li><a href="#surah-{n}">{e(S[n][1])}</a></li>' for n in POPULAR)
+POP = "".join(f'<li><a href="{LK.surah(n)}" data-r="{n}">{e(S[n][1])}</a></li>' for n in POPULAR)
 
 FAQ = [
  ("Adakah sah membaca Al-Quran secara online?",
@@ -146,7 +151,7 @@ graph = {
   {"@type": "WebPage", "@id": SITE + "#webpage", "url": SITE, "name": TITLE, "description": DESC, "inLanguage": "ms-MY",
    "isPartOf": {"@id": SITE + "#website"}, "about": {"@type": "Thing", "name": "Al-Quran"},
    "primaryImageOfPage": {"@type": "ImageObject", "url": OGIMG, "width": 1200, "height": 630},
-   "breadcrumb": {"@id": SITE + "#crumbs"}, "datePublished": TODAY, "dateModified": TODAY,
+   "breadcrumb": {"@id": SITE + "#crumbs"}, "datePublished": TODAY, "dateModified": DATE_TOK,
    "mainEntity": {"@id": SITE + "#surah-list"}, "publisher": {"@id": MAIN + "#org"},
    "speakable": {"@type": "SpeakableSpecification", "cssSelector": ["h1", ".lead", "#utama .box"]}},
   {"@type": "BreadcrumbList", "@id": SITE + "#crumbs", "itemListElement": [
@@ -243,11 +248,9 @@ rep = {
  "{{CSP}}": csp, "{{TITLE}}": e(TITLE), "{{DESC}}": e(DESC), "{{SITE}}": SITE, "{{MAIN}}": MAIN, "{{OGIMG}}": OGIMG,
  "{{CSS}}": css, "{{THEMEJS}}": THEME_JS, "{{GTMJS}}": GTM_JS, "{{JSONLD}}": JSONLD, "{{GRID}}": GRID, "{{POP}}": POP,
  "{{RAMADAN}}": ramadan_line(dt.date.fromisoformat(os.environ.get("SOLAT_DATE") or TODAY)),
- "{{TOOLS}}": tool_cards(""), "{{POPIDS}}": ",".join(map(str, POPULAR)), "{{FAQ}}": faq_html, "{{HUKUM}}": e(HUKUM_TITLE), "{{TODAYMS}}": TODAYMS, "{{TODAY}}": TODAY,
+ "{{TOOLS}}": tool_cards(""), "{{POPIDS}}": ",".join(map(str, POPULAR)), "{{FAQ}}": faq_html, "{{HUKUM}}": e(HUKUM_TITLE), "{{TODAYMS}}": TODAYMS, "{{TODAY}}": DATE_TOK,
 }
 PAGE = render(PAGE, rep)
-PAGE = sulvo(PAGE)
-open(f"{REPO}/index.html", "w", encoding="utf8", newline="\n").write(PAGE)
 
 # ---- every other page: tools/layout.html around bodies from tools/pages.py (+ privacy.html, 404) ----
 import plans, og
@@ -312,7 +315,7 @@ PAGES = build_pages2({"TODAY": TODAY, "TODAYMS": TODAYMS, "share": share_bar, "a
 ]
 # ---- /peta-laman/: HTML sitemap generated from PAGES, so it lists exactly what sitemap.xml lists ----
 PETA_GROUPS = [
-    ("quran", "Al-Quran, Surah & Tajwid", lambda s: s.startswith(("surah-", "juz-")) or s in {"ayat-kursi", "amanar-rasul", "senarai-juzuk-al-quran", "cari-ayat-al-quran", "jadual-khatam-al-quran", "jadual-hafazan-al-quran", "belajar-tajwid", "belajar-iqra", "belajar-mengaji"}),
+    ("quran", "Al-Quran, Surah & Tajwid", lambda s: s.startswith(("surah-", "juz-")) or s in {"ayat-kursi", "amanar-rasul", "senarai-juzuk-al-quran", "cari-ayat-al-quran", "jadual-khatam-al-quran", "jadual-hafazan-al-quran", "belajar", "belajar-tajwid", "belajar-iqra", "belajar-mengaji"}),
     ("doa", "Doa, Zikir & Tasbih", lambda s: s.startswith("doa-") or s in {"zikir-pagi-petang", "tahiyat-akhir", "tahlil-ringkas", "tasbih-digital", "asmaul-husna"}),
     ("solat", "Panduan Solat", lambda s: s in {"belajar-solat", "solat-jamak-qasar", "solat-sunat"}),
     ("waktu", "Waktu Solat, Berbuka & Kalendar Hijrah", lambda s: s in {"waktu-solat", "waktu-berbuka-puasa", "kalendar-hijrah"}),
@@ -356,7 +359,35 @@ def peta_laman(pages):
                 llms="Peta laman: senarai semua halaman quran.ilmualam.com mengikut topik.")
 
 
+PAGES += build_pages23({"TODAY": TODAY, "TODAYMS": TODAYMS, "share": share_bar, "ad": ad})
 PAGES.append(peta_laman(PAGES))
+
+# hub card badges are counted from the pages really built, so a card can never promise more than the site has
+COUNTS = {k: sum(1 for p in PAGES if f(p["path"])) for k, f in {
+    "juz": lambda p: re.match(r"juz-\d+/", p), "doa": lambda p: p != "doa-harian/" and p.startswith(sitemaps.DOA), "nabi": lambda p: re.match(r"kisah-nabi/.", p),
+    "haji": lambda p: re.match(r"haji-umrah/.", p), "sunat": lambda p: re.match(r"solat-sunat/.", p), "fitrah": lambda p: re.match(r"zakat-fitrah/.", p)}.items()}
+COUNTS["solat"] = len(masjid.ZONEINFO)
+COUNTS["masjid"] = sum(1 for z in masjid.ZONEINFO if masjid.ready(z))
+
+
+def fill_badges(page):
+    return re.sub(r"<!--n:(\w+)-->", lambda m: str(COUNTS[m[1]]), page)
+
+
+LASTMOD = sitemaps.LastMod(REPO, os.environ.get("SOLAT_DATE"))
+
+
+def stamp(page, path, date=None):
+    """One date per page: sitemap lastmod, JSON-LD dateModified, article:modified_time and the visible "Dikemas kini" line."""
+    d = date or LASTMOD.date(path, page)
+    page = page.replace(DATE_TOK, d)
+    page = re.sub(r'(Dikemas kini: <time datetime=")[^"]*(">)[^<]*(</time>)', lambda m: f"{m[1]}{d}{m[2]}{int(d[8:])} {BULAN[int(d[5:7]) - 1]} {d[:4]}{m[3]}", page)
+    return page, d
+
+
+PAGE, HOME_MOD = stamp(fill_badges(PAGE), "")
+PAGE = sulvo(PAGE)
+open(f"{REPO}/index.html", "w", encoding="utf8", newline="\n").write(PAGE)
 OUTPUTS = {"": PAGE}
 for pg in PAGES:
     url = SITE + clean(pg["path"])
@@ -364,17 +395,19 @@ for pg in PAGES:
     ogp = og.card(slug, *pg.get("ogcard", (pg["ogtitle"], pg["desc"]))) if not pg.get("noindex") else None
     ogimg = SITE + ogp if ogp else OGIMG
     data = (f'<script type="application/json" id="qd">{plans.jsdata()}</script>\n' if pg.get("data") else "") + (pg.get("extra_data", "") + "\n" if pg.get("extra_data") else "")
-    mod = pg.get("modified", TODAY)  # pages whose content follows the build day (daily refresh) carry that day
     html_out = render(LAYOUT, {
         "{{HEADER}}": header_for(pg["path"]), "{{FOOTER}}": FOOTER, "{{BODY}}": pg["body"], "{{DATA}}": data,
         "{{SCRIPTS}}": ('<script src="/assets/js/alat.js" defer></script>\n' if pg["kind"] == "tool" else "") + "".join(f'<script src="{u}" defer></script>\n' for u in pg.get("scripts", [])),
         "{{PRELOAD}}": FONT_PRELOAD if pg.get("arabic") else "", "{{ICONS}}": ICON_LINKS, "{{ADMETA}}": ADMETA, "{{CSP}}": csp,
         "{{ROBOTS}}": "noindex,follow" if pg.get("noindex") else "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
         "{{OGTYPE}}": "website", "{{TITLE}}": e(pg["title"]), "{{OGTITLE}}": e(pg["ogtitle"]), "{{DESC}}": e(pg["desc"]), "{{URL}}": url, "{{CANON}}": pg.get("canonical") or url, "{{OGIMG}}": ogimg,
-        "{{CSS}}": css_page, "{{THEMEJS}}": THEME_JS, "{{GTMJS}}": GTM_JS, "{{JSONLD}}": page_graph(pg, url, ogimg, mod), "{{TODAY}}": mod, "{{MAIN}}": MAIN})
+        "{{CSS}}": css_page, "{{THEMEJS}}": THEME_JS, "{{GTMJS}}": GTM_JS, "{{JSONLD}}": page_graph(pg, url, ogimg, DATE_TOK), "{{TODAY}}": DATE_TOK, "{{MAIN}}": MAIN})
     assert len(pg["title"]) <= 70 and len(pg["desc"]) <= 160, (pg["path"], len(pg["title"]), len(pg["desc"]))
     out = f"{REPO}/{pg['path']}" + ("index.html" if pg["path"].endswith("/") else "")
     os.makedirs(os.path.dirname(out), exist_ok=True)
+    # pages outside the sitemap keep their declared date; indexed pages get the tracked one
+    listed = not pg.get("noindex") and not pg.get("canonical")
+    html_out, pg["lastmod"] = stamp(fill_badges(html_out), clean(pg["path"]), None if listed else pg.get("modified", TODAY))
     html_out = sulvo(html_out)
     open(out, "w", encoding="utf8", newline="\n").write(html_out)
     OUTPUTS[pg["path"]] = html_out
@@ -396,24 +429,22 @@ open(f"{SOLAT_DIR}/index.json", "w", newline="\n").write(json.dumps(sorted(f[:-5
 
 # site search index for the header search (fetched on first open): every indexed page + 114 surah
 SEARCH = [[p["ogtitle"], "/" + clean(p["path"]), p["desc"][:120], normk(" ".join([p["title"], p["desc"], " ".join(p.get("about", []))]))]
-          for p in PAGES if not p.get("noindex") and p["path"] != "dasar-privasi.html"]
+          for p in PAGES if not p.get("noindex") and p["path"] != "dasar-privasi.html" and not p["path"].startswith("surah-")]
 SEARCH = [["Baca Al-Quran Online (114 surah)", "/#surah", "Teks Arab, Rumi, terjemahan Melayu dan audio 5 qari.", normk("al-quran quran baca mushaf surah audio qari terjemahan")]] + SEARCH
-SEARCH += [[f"Surah {S[n][1]} ({n})", f"/#surah-{n}", f"{S[n][2]} · {AYAT[n]} ayat · Juz {S[n][3]}", normk(f"surah {n} {S[n][1]} {S[n][1].replace('-', '')} {S[n][2]} {S[n][0]} {ALIAS.get(n, '')}")] for n in range(1, 115)]
+SEARCH += [[f"Surah {S[n][1]} ({n})", LK.surah(n), f"{S[n][2]} · {AYAT[n]} ayat · Juz {S[n][3]}", normk(f"surah {n} {S[n][1]} {S[n][1].replace('-', '')} {S[n][2]} {S[n][0]} {ALIAS.get(n, '')}")] for n in range(1, 115)]
 open(f"{REPO}/assets/data/cari.json", "w", encoding="utf8", newline="\n").write(json.dumps(SEARCH, ensure_ascii=False, separators=(",", ":")))
 
 # ---- supporting files ----
 # pages whose canonical points elsewhere (the state berbuka pages -> www.ilmualam.com posts) stay out of the sitemap
-INDEXED = [("", TODAY)] + [(clean(p["path"]), p.get("modified", TODAY)) for p in PAGES if not p.get("noindex") and not p.get("canonical")]
+INDEXED = [("", HOME_MOD)] + [(clean(p["path"]), p["lastmod"]) for p in PAGES if not p.get("noindex") and not p.get("canonical")]
 BOTS = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "Claude-User", "PerplexityBot", "Perplexity-User", "Google-Extended", "Applebot-Extended"]
 robots = f"# robots.txt for {SITE}\n# Everything is public. Search engines and AI answer engines are welcome.\n\nUser-agent: *\nAllow: /\n\n"
 robots += "".join(f"User-agent: {b}\nAllow: /\n\n" for b in BOTS) + f"Sitemap: {SITE}sitemap.xml\n"
 open(f"{REPO}/robots.txt", "w", newline="\n").write(robots)
-open(f"{REPO}/sitemap.xml", "w", newline="\n").write(
- '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
- + "".join(f"  <url>\n    <loc>{SITE}{p}</loc>\n    <lastmod>{m}</lastmod>\n  </url>\n" for p, m in INDEXED)
- + "</urlset>\n")
+SITEMAPS = sitemaps.write(REPO, SITE, INDEXED)
+LASTMOD.save()
 
-lines = [f"- [{S[n][1]} ({n}) – {S[n][2]}, {AYAT[n]} ayat]({URLS.get(n, SITE + '#surah-' + str(n))})" for n in range(1, 115)]
+lines = [f"- [{S[n][1]} ({n}) – {S[n][2]}, {AYAT[n]} ayat]({URLS.get(n, SITE + SURAH_PAGE[n])})" for n in range(1, 115)]
 tool_lines = [f"- [{p['title']}]({SITE}{clean(p['path'])}): {p['llms']}" for p in PAGES if p["kind"] in ("tool", "ref", "hub") and not p.get("noindex")]
 info_lines = [f"- [{p['title']}]({SITE}{clean(p['path'])}): {p['llms']}" for p in PAGES if p["kind"] == "info" and not p.get("noindex")]
 open(f"{REPO}/llms.txt", "w", encoding="utf8", newline="\n").write(f"""# Al-Quran Online – Ilmu Alam
@@ -454,7 +485,7 @@ open(f"{REPO}/manifest.webmanifest", "w", encoding="utf8", newline="\n").write(j
  ensure_ascii=False, indent=2) + "\n")
 
 # ---- Blogger CTA: one script on www.ilmualam.com adds a "read & listen" box to each surah article ----
-cta_map = {urlparse(URLS[n]).path: [n, S[n][1], S[n][0], AYAT[n]] for n in URLS}
+cta_map = {urlparse(URLS[n]).path: [n, S[n][1], S[n][0], AYAT[n], LK.SLUG[n]] for n in URLS}
 cta = open(f"{SCR}/surah-cta.js", encoding="utf8").read().replace("{{MAP}}", json.dumps(cta_map, ensure_ascii=False, separators=(",", ":"))).replace("{{SITE}}", SITE)
 # pure ASCII (\uXXXX escapes) so the script renders right whatever charset the Blogger theme or CDN declares
 cta = "".join(c if ord(c) < 128 else "".join(f"\\u{int.from_bytes(b[i:i + 2], 'big'):04x}" for b in [c.encode("utf-16-be")] for i in range(0, len(b), 2)) for c in cta)
@@ -474,4 +505,5 @@ for f in ASSETS:
 sw = open(f"{SCR}/sw.js", encoding="utf8").read().replace("{{VER}}", h.hexdigest()[:10]).replace("{{PRE}}", json.dumps(PRE))
 open(f"{REPO}/sw.js", "w", encoding="utf8", newline="\n").write(sw)
 print("feeds", FEEDS)
+print("sitemaps", SITEMAPS, "| lastmod changed on", len(LASTMOD.bumped), "page(s)", *LASTMOD.bumped[:12])
 print("OK", len(PAGE), "bytes; pages", len(PAGES) + 1, "; total ayat", sum(AYAT.values()), "| ads", "ON" if ADS_ON else "off", "| surah without article link:", MISSING or "none")

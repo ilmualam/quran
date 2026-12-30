@@ -175,11 +175,12 @@ details.q .an p{margin:0}
 .hero .crumb{text-align:center;color:#d8f0df;margin:0 0 8px}
 .hero .crumb a{color:#fff}
 .tcards{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
-.tcards a{display:grid;grid-template-columns:44px 1fr;gap:2px 12px;height:100%;padding:14px 16px;background:var(--card);border:1px solid var(--bd);border-radius:14px;text-decoration:none;color:var(--text)}
-.tcards a:hover{border-color:var(--g);box-shadow:var(--sh)}
+.tcards a{display:grid;grid-template-columns:44px 1fr;gap:2px 12px;height:100%;padding:14px 16px;background:var(--card);border:1px solid var(--bd);border-radius:14px;text-decoration:none;color:var(--text);transition:transform .15s,border-color .15s,box-shadow .15s}
+.tcards a:hover{border-color:var(--g);box-shadow:var(--sh);transform:translateY(-2px)}
 .tcards .ti{grid-row:span 2;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--muted);font-size:1.35rem}
 .tcards .tn{font-weight:800;line-height:1.3}
 .tcards .td{font-size:.88rem;color:var(--sub);line-height:1.45}
+.tc{display:inline-block;padding:1px 8px;border-radius:999px;background:var(--muted);border:1px solid var(--bd);color:var(--lk);font-size:.74rem;font-weight:700;line-height:1.5;white-space:nowrap;vertical-align:1px}
 /* simple pages (privacy) */
 .pg{display:block;max-width:860px}
 .pg h1{font-size:clamp(1.5rem,4.6vw,2.1rem);line-height:1.25;margin:6px 0 10px}
@@ -244,5 +245,5 @@ details.q .an p{margin:0}
 .rd [data-v=ar] :is(.rumi,.mal),.rd [data-v=rumi] :is(.arab,.mal),.rd [data-v=ms] :is(.arab,.rumi){display:none}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--d);color:#fff;padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:200;font-size:.9rem}
 .toast.on{opacity:1}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}.tcards a:hover{transform:none}}
 @media print{.hd,.drw,.srm,.hero .cta,.pop,.tb,.ft,.skip,.rd,.side,.share,.ad{display:none!important}body{background:#fff;color:#000}}

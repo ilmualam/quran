@@ -2,6 +2,7 @@
 grouped by surah, with the juz boundaries, Mushaf Madinah pages, sajdah ayat and links to the surah pages
 (tools/pages15.py) and the reader for audio. Answers "juz N rumi" / "juz amma"; the list of all 30 stays on
 /senarai-juzuk-al-quran/, which links here."""
+import links as LK
 import plans as P
 import rumi_ms as RM
 from surahs import S, MADANI
@@ -38,7 +39,7 @@ def ayat_html(segs, sajdah):
             a = v["id"]
             sj = " · ۩ ayat sajdah" if (s, a) in sajdah else ""
             out.append(f'<article class="dw sv" id="s{s}-a{a}"><header class="dh"><h4>{e(S[s][1])} {s}:{a}{sj}</h4>'
-                       f'<a class="note" href="/#surah-{s}-ayat-{a}" aria-label="Dengar {s}:{a} dalam pembaca">▶ Dengar</a></header>'
+                       f'{LK.listen(s, a)}</header>'
                        f'<p class="dar" lang="ar" dir="rtl">{e(v["arabic"])} <span class="an">﴿{a}﴾</span></p>'
                        f'<p class="dru"><em>{e(RM.rumi(s, a, v["rumi"]))}</em></p><p class="dmn">{e(v["translation"])}</p></article>')
     return "".join(out)
@@ -79,7 +80,7 @@ def build_pages19(ctx):
         body = hero(f"{e(nm)}: Bacaan Penuh Arab, Rumi & Terjemahan",
                     f"Baca {e(nm)} penuh {P.num(f['n'])} ayat ({e(start)} hingga {e(end)}) dalam tulisan Arab, Rumi dan terjemahan Bahasa Melayu, dengan audio ayat demi ayat.",
                     [("Senarai Juzuk", "senarai-juzuk-al-quran/"), (nm, None)],
-                    f'<p><a class="btn3" href="/#surah-{f["s1"]}-ayat-{f["a1"]}">🎧 Baca & dengar dalam pembaca</a></p>')
+                    f'<p>{LK.listen(f["s1"], f["a1"], "🎧 Baca & dengar dalam pembaca", "btn3")}</p>')
         body += f'''<div class="wrap mn"><div class="ct">
 <section aria-labelledby="h-jwp"><div class="prose">
 <h2 id="h-jwp" class="sr">Ringkasan</h2>

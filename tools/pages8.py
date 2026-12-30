@@ -147,7 +147,7 @@ def build_jamak(ctx):
     ]
     body = hero("Solat Jamak & Qasar: Kalkulator Musafir, Niat & Cara",
                 "Semak sama ada perjalanan anda layak jamak dan qasar, waktu jamak hari ini di destinasi, dan cara solat setiap gabungan dengan niat yang betul.",
-                [("Cara Solat", "belajar-solat/"), ("Jamak & Qasar", None)])
+                [("Belajar", "belajar/"), ("Belajar Solat", "belajar-solat/"), ("Jamak & Qasar", None)])
     opts = "".join(f'<option value="{e(t[0])}">{e(t[1])}</option>' for t in TW)
     body += f'''<div class="wrap mn"><div class="ct">
 <section id="panduan" class="tool" aria-labelledby="h-kira">
@@ -220,7 +220,7 @@ def build_jamak(ctx):
                             f'<script type="application/json" id="swd">{swd}</script><script type="application/json" id="jmd">{jd}</script>',
                  title="Solat Jamak & Qasar: Kalkulator Musafir, Niat, Cara & Waktu", ogtitle="Solat Jamak & Qasar: Kalkulator Musafir",
                  desc=f"Semak boleh jamak & qasar ikut jarak (2 marhalah ≈{MARHALAH} km) dan tempoh tinggal, waktu jamak hari ini, niat dan cara setiap gabungan solat.",
-                 crumbs=[("Cara Solat", "belajar-solat/"), ("Jamak & Qasar", None)], body=body, faq=faq, about=["Solat jamak", "Solat qasar", "Musafir"],
+                 crumbs=[("Belajar", "belajar/"), ("Belajar Solat", "belajar-solat/"), ("Jamak & Qasar", None)], body=body, faq=faq, about=["Solat jamak", "Solat qasar", "Musafir"],
                  nodes=[howto], og="solat-jamak-qasar",
                  app=dict(name="Kalkulator Musafir Jamak & Qasar", features=[f"Semakan jarak 2 marhalah (≈{MARHALAH} km) antara {len(TW)} bandar", "Peraturan tinggal 4 hari penuh",
                                                                              "Waktu jamak taqdim dan takhir hari ini ikut zon JAKIM destinasi", "Panduan langkah demi langkah setiap gabungan",

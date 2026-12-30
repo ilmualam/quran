@@ -1,6 +1,7 @@
 """Khatam/hafazan schedule maths. assets/js/alat.js mirrors these functions line for line; tools/test-alat.mjs checks both
 produce byte-identical HTML, so the build-time table is exactly what the script would draw (no flash, no layout shift)."""
 import json, os, math, datetime as dt
+import links as LK
 from surahs import S
 
 SCR = os.path.dirname(os.path.abspath(__file__))
@@ -99,7 +100,7 @@ def khatam_html(D, r, start):
         s, a = sa(g1)
         d = start + dt.timedelta(days=i)
         pg = str(p1) if p1 == p2 else f"{p1}–{p2}"
-        trs.append(f'<tr><td>{i + 1}</td><td>{dshort(d)}</td><td>{pg}</td><td><a href="/#surah-{s}-ayat-{a}">{ref(g1)}</a></td>'
+        trs.append(f'<tr><td>{i + 1}</td><td>{dshort(d)}</td><td>{pg}</td><td><a href="{LK.ayah(s, a)}">{ref(g1)}</a></td>'
                    f'<td>{ref(g2)}</td><td><input type="checkbox" data-d="{i + 1}" aria-label="Hari {i + 1} selesai"></td></tr>')
     if juz:
         per = f"{30 // D} juzuk sehari"
@@ -186,7 +187,7 @@ def hafazan_html(key, order, unit, n, week, start):
     trs = []
     for i, gs in enumerate(sessions[:MAXROWS]):
         s, a = sa(gs[0])
-        trs.append(f'<tr><td>{i + 1}</td><td>{dshort(dates[i])}</td><td><a href="/#surah-{s}-ayat-{a}">{label(gs)}</a></td><td>{len(gs)}</td></tr>')
+        trs.append(f'<tr><td>{i + 1}</td><td>{dshort(dates[i])}</td><td><a href="{LK.ayah(s, a)}">{label(gs)}</a></td><td>{len(gs)}</td></tr>')
     if len(sessions) > MAXROWS:
         trs.append(f'<tr><td colspan="4">… dan {num(len(sessions) - MAXROWS)} sesi lagi. Cetak atau salin pautan untuk simpan rancangan ini.</td></tr>')
     end = dates[-1]

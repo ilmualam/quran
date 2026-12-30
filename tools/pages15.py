@@ -1,12 +1,13 @@
 """Pages: /surah-<nama>/ x10, one static page per most-searched surah (Yasin, Al-Mulk, Al-Kahfi, Al-Waqiah, Ar-Rahman,
 Al-Fatihah, As-Sajdah and the three Qul). Every ayah is rendered into the HTML straight from data-surah/ (Arabic, Rumi,
 Malay translation), so the full text is crawlable and readable without JavaScript; audio and bookmarks stay in the
-in-page reader (/#surah-N), which each ayah links to.
+in-page reader (/#surah-N), which the "Dengar" button of each ayah opens. Every ayah has the anchor #ayat-N.
 
 Intent split with www.ilmualam.com: these pages answer "baca surah X" (full text, facts, where it sits in the mushaf);
 the Blogger article (ARTICLES) keeps the long-form "kelebihan / tafsir" content and is linked, not duplicated.
 Virtues listed here carry the hadith reference and, where scholars grade it weak, say so."""
-import json, re
+import json
+import links as LK
 import plans as P
 import rumi_ms as RM
 from surahs import S, MADANI, ARTICLES
@@ -82,14 +83,17 @@ MUQ = {20, 36, 38, 50}  # named after their opening letters (huruf muqatta'ah)
 for _n in range(1, 115):
     if _n not in SURAH:
         _v, _w = VIRTUE.get(_n, ([], None))
-        SURAH[_n] = ("surah-" + re.sub(r"[^a-z0-9]+", "-", S[_n][1].lower().replace("'", "")).strip("-"), S[_n][1], _v, _w)
+        SURAH[_n] = (LK.SLUG[_n], S[_n][1], _v, _w)
 PATH = {n: SURAH[n][0] + "/" for n in SURAH}
-assert len(set(PATH.values())) == 114
+assert PATH == {n: LK.SLUG[n] + "/" for n in PATH}
 # Every surah also has a Sulvo-monetised article on www.ilmualam.com targeting "surah X rumi". While this subdomain shows no
 # ads, only the 10 original pages are indexed; the other 104 are noindex,follow so they serve readers without competing
 # with the paying article in search. Set INDEX_ALL = True once quran.ilmualam.com is monetised.
 INDEX_ALL = False
 INDEXED = set(SURAH) if INDEX_ALL else set(ORDER)
+
+
+CRUMB = [("Surah", "#surah")]  # the list of 114 surah is a section of the home page, which has no URL of its own
 
 
 def load(n):
@@ -109,6 +113,16 @@ def facts(n, ayat):
                 pages=f"{p1}" if p1 == p2 else f"{p1}–{p2}", npages=p2 - p1 + 1, juz=juz, sajdah=sajdah)
 
 
+def ayah_jump(total):
+    """Links to every 10th/25th/50th ayah of the longer surah, so a phone reader never scrolls 286 ayat."""
+    if total < 40:
+        return ""
+    step = next(s for s in (10, 20, 25, 50) if total / s <= 12)
+    stops = [1] + list(range(step, total, step)) + [total]
+    return ('<nav class="ajp" aria-label="Lompat ke ayat"><span>Lompat ke ayat:</span>'
+            + "".join(f'<a href="#ayat-{a}">{a}</a>' for a in stops) + "</nav>")
+
+
 def ayah_list(n, ayat):
     out = []
     if n not in (1, 9):
@@ -117,7 +131,7 @@ def ayah_list(n, ayat):
     for v in ayat:
         a = v["id"]
         out.append(f'<article class="dw sv" id="ayat-{a}"><header class="dh"><h3>Ayat {a}</h3>'
-                   f'<a class="note" href="/#surah-{n}-ayat-{a}" aria-label="Dengar ayat {a} dalam pembaca">▶ Dengar</a></header>'
+                   f'<span class="sva">{LK.listen(n, a)}<button class="cpa" type="button" aria-label="Salin pautan ayat {a}" title="Salin pautan ayat {a}">🔗</button></span></header>'
                    f'<p class="dar" lang="ar" dir="rtl">{e(v["arabic"])} <span class="an">﴿{a}﴾</span></p>'
                    f'<p class="dru"><em>{e(RM.rumi(n, a, v["rumi"]))}</em></p><p class="dmn">{e(v["translation"])}</p></article>')
     return "".join(out)
@@ -178,8 +192,8 @@ def build_pages15(ctx):
              "Rumi hanya alat bantu. Ia tidak dapat menggambarkan makhraj dan hukum tajwid dengan tepat, jadi gunakan bersama audio qari dan sebaik-baiknya belajar secara bertalaqqi dengan guru."),
         ]
         lead = (f"Baca {e(nm)} penuh {f['n']} ayat dalam tulisan Arab, Rumi dan terjemahan Bahasa Melayu, dengan audio ayat demi ayat.")
-        body = hero(f"{e(nm)} ({e(f['ar'])}): Bacaan Penuh Arab, Rumi & Terjemahan", lead, [(nm, None)],
-                    f'<p><a class="btn3" href="/#surah-{n}">🎧 Baca & dengar dengan audio 5 qari</a></p>')
+        body = hero(f"{e(nm)} ({e(f['ar'])}): Bacaan Penuh Arab, Rumi & Terjemahan", lead, CRUMB + [(nm, None)],
+                    f'<p>{LK.listen(n, None, "🎧 Baca & dengar dengan audio 5 qari", "btn3")}</p>')
         body += f'''<div class="wrap mn"><div class="ct">
 <section aria-labelledby="h-jwp">
 <div class="prose">
@@ -198,7 +212,8 @@ def build_pages15(ctx):
 
 <section class="dsec" id="bacaan" aria-labelledby="h-bacaan">
 <h2 id="h-bacaan">Bacaan {e(nm)} Penuh ({f["n"]} Ayat)</h2>
-<p class="note">Teks Arab Uthmani dan terjemahan Abdullah Muhammad Basmeih, dipaparkan tanpa suntingan daripada dataset laman ini. {e(RM.credit()) if RM.live(n) else ""} Rumi hanya alat bantu bacaan. Tekan “▶ Dengar” untuk audio ayat itu dalam pembaca.</p>
+<p class="note">Teks Arab Uthmani dan terjemahan Abdullah Muhammad Basmeih, dipaparkan tanpa suntingan daripada dataset laman ini. {e(RM.credit()) if RM.live(n) else ""} Rumi hanya alat bantu bacaan. Tekan “▶ Dengar” untuk audio ayat itu dalam pembaca, atau 🔗 untuk menyalin pautan terus ke ayat itu.</p>
+{ayah_jump(len(ayat))}
 {ayah_list(n, ayat)}
 </section>
 {ad(0)}
@@ -237,7 +252,7 @@ def build_pages15(ctx):
                 "workTranslation": {"@type": "CreativeWork", "name": f"Terjemahan {nm} (Abdullah Muhammad Basmeih)", "inLanguage": "ms"}}
         pages.append(dict(path=PATH[n], kind="ref", data=False, arabic=True, published=PUB, nocache=True, noindex=n not in INDEXED,
                           title=title, ogtitle=f"{nm}: Bacaan Penuh Arab, Rumi & Terjemahan", desc=desc,
-                          crumbs=[(nm, None)], body=body, faq=faq, about=[nm, "Al-Quran", "Bacaan Rumi"],
+                          crumbs=CRUMB + [(nm, None)], body=body, faq=faq, about=[nm, "Al-Quran", "Bacaan Rumi"],
                           about_ref=url + "#surah", nodes=[work], ogcard=(f"{nm} ({f['n']} ayat)", "Bacaan penuh: Arab, Rumi, terjemahan Melayu & audio"),
                           llms=f"{nm} ({f['ar']}): surah ke-{n}, {f['kind']}, {f['n']} ayat, {juz_txt}, muka surat {f['pages']}. Teks penuh Arab, Rumi dan terjemahan Melayu; kelebihan dengan rujukan dan status hadis."))
     return pages

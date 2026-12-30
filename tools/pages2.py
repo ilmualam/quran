@@ -2,10 +2,12 @@
 import json, os, datetime as dt
 import ibadah as I
 import solat as SL
+import links as LK
 import plans as P
 import rumi_ms as RM
-from pages import e, faq_html, hero, side, meta_line, table, tool_cards, SITE, MAIN, TBB
+from pages import e, faq_html, hero, side, meta_line, table, tool_cards, quick_jump, SITE, MAIN, TBB
 from pages3 import state_links
+from pages23 import step_nav
 
 _Q = {}
 
@@ -17,7 +19,7 @@ def ayah(s, a):
 
 
 def qref(s, a):
-    return f'<a href="/#surah-{s}-ayat-{a}">{e(P.NAMES[s - 1])} {s}:{a}</a>'
+    return f'<a href="{LK.ayah(s, a)}">{e(P.NAMES[s - 1])} {s}:{a}</a>'
 
 
 def quran_block(refs):
@@ -94,7 +96,7 @@ def build_pages2(ctx):
     ]
     body = hero("Waktu Solat Hari Ini: Jadual Ikut Bandar di Malaysia",
                 "Pilih bandar atau guna lokasi anda. Waktu Imsak hingga Isyak, kiraan ke solat seterusnya, jadual sebulan dan arah kiblat.",
-                [("Alat", "alat/"), ("Waktu Solat", None)])
+                [("Waktu Solat", None)])
     body += f'''<div class="wrap mn"><div class="ct">
 <section id="kira" class="tool" aria-labelledby="h-kira">
 <h2 id="h-kira" class="sr">Waktu solat</h2>
@@ -165,7 +167,7 @@ def build_pages2(ctx):
                       title="Waktu Solat Hari Ini Malaysia: Jadual Bulanan Ikut Bandar",
                       ogtitle="Waktu Solat Hari Ini – Ikut Bandar di Malaysia",
                       desc="Waktu solat hari ini untuk 64 bandar di Malaysia: Imsak, Subuh, Zohor, Asar, Maghrib, Isyak, kiraan ke solat seterusnya, jadual sebulan dan arah kiblat.",
-                      crumbs=[("Alat", "alat/"), ("Waktu Solat", None)], body=body, faq=wfaq,
+                      crumbs=[("Waktu Solat", None)], body=body, faq=wfaq,
                       app=dict(name="Waktu Solat Malaysia", features=["64 bandar di 16 negeri dan wilayah", "Guna lokasi semasa (zon terdekat)", "Kiraan ke waktu solat seterusnya", "Jadual sebulan boleh dicetak", "Arah kiblat dalam darjah", "Berfungsi tanpa internet"]),
                       about=["Waktu solat", "Solat", "Malaysia"],
                       llms="Waktu solat harian dan bulanan bagi 64 bandar di Malaysia (Imsak, Subuh, Syuruk, Zohor, Asar, Maghrib, Isyak), menggunakan jadual rasmi JAKIM bagi zon berkenaan apabila tersedia, terus daripada e-solat.gov.my, atau kiraan anggaran yang dikalibrasi dengan jadual JAKIM (Subuh 18°, Isyak 18°, Asar Syafi'i). Imsak = 10 minit sebelum Subuh. Termasuk arah kiblat (≈291–293° dari Semenanjung, 290–292° dari Sabah/Sarawak)."))
@@ -200,7 +202,9 @@ def build_pages2(ctx):
     ]
     body = hero("Himpunan Doa Harian, Doa Rabbana & Ayat Amalan",
                 f"{total} doa dan ayat pilihan dengan teks Arab, Rumi dan maksud: doa harian daripada hadis sahih, doa-doa dalam Al-Quran dan ayat amalan seperti Ayat Kursi.",
-                [("Alat", "alat/"), ("Doa Harian", None)])
+                [("Doa Harian", None)])
+    from pages16 import doa_directory, doa_items, DOA_GROUPS  # pages16 imports this module, so not at the top
+    body += quick_jump([("cari", "Cari")] + [(k, n) for k, n, _ in DOA_GROUPS] + [("harian", "Teks doa harian"), ("rabbana", "Rabbana"), ("nabi", "Para nabi"), ("ayat", "Ayat amalan"), ("faq", "Soalan")])
     body += f'''<div class="wrap mn"><div class="ct">
 <section id="cari" class="tool" aria-labelledby="h-cari">
 <h2 id="h-cari" class="sr">Cari doa</h2>
@@ -215,13 +219,13 @@ def build_pages2(ctx):
 <div class="box"><p><strong>Jawapan ringkas:</strong> Doa yang paling banyak dibaca Rasulullah SAW ialah <strong>doa Sapu Jagat</strong>: <em>Rabbana atina fid-dunya hasanah, wa fil-akhirati hasanah, wa qina 'azaban-nar</em> (Al-Baqarah 2:201; HR Al-Bukhari, no. 6389). Halaman ini menghimpunkan doa harian daripada hadis sahih berserta rujukan, {sum(len(v) for v in dq_cards.values())} doa daripada Al-Quran (doa Rabbana dan doa para nabi) serta ayat amalan seperti Ayat Kursi.</p></div>
 {meta_line(T, TMS)}
 {share(SITE + "doa-harian/", "Himpunan doa harian & doa Rabbana (Arab, Rumi, maksud):")}
-<p class="note"><strong>Halaman khusus:</strong> <a href="/ayat-kursi/">Ayat Kursi</a> · <a href="/amanar-rasul/">Amanar Rasul</a> · <a href="/doa-qunut/">Doa Qunut</a> · <a href="/doa-iftitah/">Doa Iftitah</a> · <a href="/tahiyat-akhir/">Tahiyat Akhir</a> · <a href="/doa-selepas-solat/">Doa Selepas Solat</a> · <a href="/doa-sebelum-tidur/">Doa Sebelum Tidur</a> · <a href="/doa-makan/">Doa Makan</a> · <a href="/doa-masuk-tandas/">Doa Masuk Tandas</a></p>
 </div>
 </section>
 
+{doa_directory()}
 <section class="dsec" id="harian" aria-labelledby="h-harian"><h2 id="h-harian">🤲 Doa Harian (Daripada Hadis)</h2>{"".join(dh)}</section>
 {ad(0)}
-<section aria-labelledby="h-quran"><h2 id="h-quran">📖 Doa Dari Al-Quran</h2><p class="note">Bahagian yang ditanda ialah lafaz doa dalam ayat tersebut. Klik rujukan untuk mendengar bacaan qari.</p>{dsecs}</section>
+<section aria-labelledby="h-quran"><h2 id="h-quran">📖 Doa Dari Al-Quran</h2><p class="note">Bahagian yang ditanda ialah lafaz doa dalam ayat tersebut. Klik rujukan untuk membaca ayat penuh dan mendengar bacaan qari.</p>{dsecs}</section>
 
 <section class="dsec" id="ayat" aria-labelledby="h-ayat"><h2 id="h-ayat">✨ Ayat Amalan Pilihan</h2>{"".join(am)}</section>
 
@@ -245,13 +249,14 @@ def build_pages2(ctx):
 {ad(1)}
 <section aria-labelledby="h-rel"><h2 id="h-rel">Alat Lain</h2>{tool_cards("doa-harian/")}</section>
 </div>
-{side([("harian", "Doa harian"), ("rabbana", "Doa Rabbana"), ("nabi", "Doa para nabi"), ("keluarga", "Ibu bapa & keluarga"), ("ampun", "Taubat & keampunan"), ("urusan", "Ilmu & urusan"), ("ayat", "Ayat amalan"), ("adab", "Adab berdoa"), ("faq", "Soalan lazim")], "doa-harian/")}
+{side([("doa-khusus", "Halaman setiap doa"), ("harian", "Doa harian"), ("rabbana", "Doa Rabbana"), ("nabi", "Doa para nabi"), ("keluarga", "Ibu bapa & keluarga"), ("ampun", "Taubat & keampunan"), ("urusan", "Ilmu & urusan"), ("ayat", "Ayat amalan"), ("adab", "Adab berdoa"), ("faq", "Soalan lazim")], "doa-harian/")}
 </div>'''
     pages.append(dict(path="doa-harian/", kind="tool", data=False, arabic=True,
                       title="Himpunan Doa Harian & Doa Rabbana (Arab, Rumi, Maksud)",
                       ogtitle="Himpunan Doa Harian, Doa Rabbana & Ayat Amalan",
                       desc=f"{total} doa dan ayat pilihan: doa harian daripada hadis sahih, doa Rabbana dan doa para nabi dari Al-Quran, Ayat Kursi. Arab, Rumi, maksud & rujukan.",
-                      crumbs=[("Alat", "alat/"), ("Doa Harian", None)], body=body, faq=dfaq,
+                      crumbs=[("Doa Harian", None)], body=body, faq=dfaq,
+                      itemlist=dict(name="Halaman doa dan bacaan", items=doa_items()),
                       app=dict(name="Himpunan Doa Harian & Doa Al-Quran", features=["Doa harian dengan rujukan hadis", f"{sum(len(v) for v in dq_cards.values())} doa dari Al-Quran", "Ayat amalan pilihan", "Carian dan kategori", "Salin doa untuk dikongsi"]),
                       about=["Doa", "Dua", "Al-Quran"],
                       llms=f"Himpunan {total} doa: doa harian (bangun tidur, sebelum tidur, makan, tandas, keluar rumah, masjid, pakaian, hujan, musibah, dukacita, bersin) dengan rujukan Al-Bukhari/Muslim/Abu Daud/At-Tirmizi; doa dari Al-Quran termasuk doa Sapu Jagat 2:201, doa Nabi Yunus 21:87, doa ibu bapa 17:24, 14:41, 71:28, doa ilmu 20:114, doa Nabi Musa 20:25–28; ayat amalan (Ayat Kursi, akhir Al-Baqarah, 3 Qul, At-Talaq 2–3)."))
@@ -347,7 +352,7 @@ def build_pages2(ctx):
     ]
     body = hero("Belajar Tajwid Al-Quran: Hukum Nun Mati, Mim Mati, Mad & Qalqalah",
                 "Panduan tajwid ringkas dengan contoh dari Juz 30 dan Al-Fatihah, pengesan hukum nun dan mim mati, serta kuiz untuk menguji kefahaman.",
-                [("Alat", "alat/"), ("Belajar Tajwid", None)])
+                [("Belajar", "belajar/"), ("Belajar Tajwid", None)])
     body += f'''<div class="wrap mn"><div class="ct">
 <section id="pengesan" class="tool" aria-labelledby="h-peng">
 <h2 id="h-peng">🔤 Pengesan Hukum Nun Mati, Tanwin & Mim Mati</h2>
@@ -424,6 +429,7 @@ def build_pages2(ctx):
 {faq_html(tfaq)}
 </section>
 {ad(1)}
+{step_nav("belajar-tajwid/")}
 <section aria-labelledby="h-rel"><h2 id="h-rel">Alat Lain</h2>{tool_cards("belajar-tajwid/")}</section>
 </div>
 {side([("pengesan", "Pengesan hukum"), ("nun-mati", "Nun mati & tanwin"), ("mim-mati", "Mim mati"), ("qalqalah", "Qalqalah"), ("mad", "Mad"), ("lain", "Ghunnah & alif lam"), ("kuiz", "Kuiz tajwid"), ("faq", "Soalan lazim")], "belajar-tajwid/")}
@@ -433,7 +439,7 @@ def build_pages2(ctx):
                       title="Belajar Tajwid Al-Quran: Nun Mati, Mim Mati, Mad & Kuiz",
                       ogtitle="Belajar Tajwid Al-Quran – Hukum, Contoh & Kuiz",
                       desc="Belajar tajwid dengan contoh dari Juz 30: 5 hukum nun mati dan tanwin, 3 hukum mim mati, qalqalah, 9 jenis mad, alif lam, pengesan hukum dan kuiz.",
-                      crumbs=[("Alat", "alat/"), ("Belajar Tajwid", None)], body=body, faq=tfaq,
+                      crumbs=[("Belajar", "belajar/"), ("Belajar Tajwid", None)], body=body, faq=tfaq,
                       app=dict(name="Belajar Tajwid: Pengesan Hukum & Kuiz", features=["Pengesan hukum nun mati, tanwin dan mim mati", "Kuiz tajwid 10 soalan", "Contoh dari Juz 30 dengan audio", "Jadual mad dan harakat"]),
                       about=["Tajwid", "Al-Quran", "Qiraat"],
                       llms="Panduan tajwid: 5 hukum nun mati/tanwin (Izhar Halqi ء ه ع ح غ خ; Idgham Maal Ghunnah ي ن م و; Idgham Bila Ghunnah ل ر; Iqlab ب; Ikhfa' 15 huruf), 3 hukum mim mati (Ikhfa' Syafawi ب, Idgham Mithlain م, Izhar Syafawi), qalqalah ق ط ب ج د (sughra/kubra), mad (asli 2, wajib muttasil 4–5, jaiz munfasil 4–5 riwayat Hafs Tariq Asy-Syatibiyyah, 'aridh 2/4/6, lazim 6), alif lam syamsiah/qamariah, lam jalalah; contoh dari Juz 30 dan Al-Fatihah; pengesan hukum dan kuiz."))

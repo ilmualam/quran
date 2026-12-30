@@ -52,7 +52,7 @@ const ready=fetch("/assets/data/nama-bayi.json").then(r=>{if(!r.ok)throw new Err
 function refa(r){
   if(r.k)return`<a href="/kisah-nabi/${r.k}/">📜 Kisah Nabi</a>`;
   if(!r.r)return"";const[s,a]=r.r.split(":");
-  return`<a href="/#surah-${s}-ayat-${a}" title="Perkataan ini terdapat dalam Al-Quran">📖 ${esc(SN[s-1])} ${s}:${a}${r.c>1?` · ${r.c}×`:""}</a>`;
+  return`<a href="/surah-${SN[s-1].toLowerCase().replace(/'/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}/#ayat-${a}" title="Perkataan ini terdapat dalam Al-Quran">📖 ${esc(SN[s-1])} ${s}:${a}${r.c>1?` · ${r.c}×`:""}</a>`;
 }
 function card(r){
   const th=[...r.t.slice(0,2)].map(t=>`<span>${TH[t]}</span>`).join("");

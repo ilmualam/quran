@@ -6,7 +6,7 @@ import asmaul as A
 import hijri as H
 import solat as SL
 import plans as P
-from pages import e, faq_html, hero, side, meta_line, tool_cards, table, SITE
+from pages import e, faq_html, hero, side, meta_line, tool_cards, quick_jump, table, SITE
 from pages2 import ayah, qref, quran_block, card
 
 # ======================= ZAKAT FITRAH =======================
@@ -98,6 +98,7 @@ def build_zakat(ctx):
     body = hero(f"Kadar Zakat Fitrah {ZF_YEAR} Semua Negeri & Kalkulator",
                 f"Kadar zakat fitrah {ZF_HIJRI}H bagi 15 negeri, kalkulator untuk seisi keluarga, berat beras, dan tarikh bayaran untuk Ramadan akan datang.",
                 [("Zakat Fitrah", None)])
+    body += quick_jump([("kira", "Kalkulator"), ("kadar", "Kadar ikut negeri"), ("hukum", "Hukum & dalil"), ("faq", "Soalan lazim")])
     body += f'''<div class="wrap mn"><div class="ct">
 {zf_tool(day, "selangor")}
 

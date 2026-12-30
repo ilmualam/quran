@@ -111,6 +111,7 @@ def build_masjid_pages(ctx):
     AREA = areas()
     D = {z: M.load(z) for z in M.ZONEINFO}
     synced = [z for z in M.ZONEINFO if D[z]]
+    ZREADY = [z for z in M.ZONEINFO if M.ready(z)]
     pages = []
 
     # ---------------- one page per zone ----------------
@@ -146,7 +147,8 @@ def build_masjid_pages(ctx):
                               f'dalam lingkungan 30 km (zon waktu solatnya dinyatakan).</p><ol class="mql2">'
                               + "".join(item_html(r, la, ln, f"{town0} · zon {r[7]}") for r in d["near"]) + "</ol>")
                 listed += d["near"]
-        indexed = bool(d) and len(listed) >= 3
+        indexed = M.ready(code)
+        assert indexed == (bool(d) and len(listed) >= 3), code
 
         # nearest to the main town, for the short answer and FAQ
         top = sorted(((M.km(anc[0][1], anc[0][2], r[2], r[3]), r) for r in listed), key=lambda x: x[0])[:3]
@@ -200,7 +202,7 @@ def build_masjid_pages(ctx):
                 if n else f"Masjid & surau di {sname} (zon {code}, {state}): carian terdekat dari lokasi anda, peta, arah dan waktu solat rasmi JAKIM hari ini.")
         if len(desc) > 160:
             desc = f"Masjid & surau di {short(code, 1)} (zon {code}): alamat, peta, arah dan waktu solat rasmi JAKIM hari ini."
-        others = [z[0] for z in SL.ZONES if z[1] == slug_state and z[0] != code]
+        others = [z[0] for z in SL.ZONES if z[1] == slug_state and z[0] != code and M.ready(z[0])]
         wrows = "".join(f'<tr{TODAY_CLS if i == 0 else ""}><td>{P.dshort(w[0])}</td>' + "".join(f"<td>{SL.hm(x)}</td>" for x in w[1]) + "</tr>" for i, w in enumerate(week))
 
         body = hero(f"Masjid & Surau di {e(name3)} ({code})",
@@ -250,7 +252,7 @@ def build_masjid_pages(ctx):
 
 <section id="zon-lain" aria-labelledby="h-zl">
 <h2 id="h-zl">{"Zon Lain di " + e(state) if others else "Negeri Lain"}</h2>
-<ul class="rel sts">{"".join(f'<li><a href="/{url_of(z)}">{z} · {e(short(z))}</a></li>' for z in others) if others else "".join(f'<li><a href="/{url_of(st[3])}">{e(st[1])}</a></li>' for st in SL.STATES if st[0] != slug_state)}</ul>
+<ul class="rel sts">{"".join(f'<li><a href="/{url_of(z)}">{z} · {e(short(z))}</a></li>' for z in others) if others else "".join(f'<li><a href="/{url_of(st[3])}">{e(st[1])}</a></li>' for st in SL.STATES if st[0] != slug_state and M.ready(st[3]))}</ul>
 <p class="note"><a href="/{HUB}">Semua 60 zon JAKIM</a> · Ramadan: <a href="/{zpath("waktu-berbuka-puasa/", code)}">waktu berbuka puasa {e(short(code))}</a> · <a href="/belajar-solat/">Cara solat lengkap</a></p>
 </section>
 {ad(1)}
@@ -279,7 +281,8 @@ def build_masjid_pages(ctx):
         zs = [z[0] for z in SL.ZONES if z[1] == slug_state]
         cnt = sum(total(D[z]) for z in zs)
         srows.append(f'<tr><th scope="row"><a href="/waktu-solat/{slug_state}/">{e(state)}</a></th><td><ul class="mzl">'
-                     + "".join(f'<li><a href="/{url_of(z)}">{z} · {e(short(z))}</a>{zcount(D[z])}</li>' for z in zs)
+                     + "".join(f'<li><a href="/{url_of(z)}">{z} · {e(short(z))}</a>{zcount(D[z])}</li>' if M.ready(z) else
+                               f'<li class="mzx">{z} · {e(short(z))} <span>belum dipetakan</span></li>' for z in zs)
                      + f'</ul></td><td>{cnt if cnt else "–"}</td></tr>')
     hfaq = [
         ("Bagaimana mencari masjid terdekat dari lokasi saya?",
@@ -291,12 +294,12 @@ def build_masjid_pages(ctx):
         ("Adakah waktu solat di halaman zon rasmi?",
          "Ya. Waktu solat diambil daripada takwim JAKIM (e-solat.gov.my) bagi zon tersebut dan disegerakkan setiap bulan. Jika takwim belum tersedia, halaman menyatakan bahawa ia kiraan anggaran."),
         ("Berapa zon waktu solat di Malaysia?",
-         f"JAKIM membahagikan Malaysia kepada {len(SL.ZONES)} zon waktu solat. Setiap zon ada halaman masjid dan surau sendiri di bawah."),
+         f"JAKIM membahagikan Malaysia kepada {len(SL.ZONES)} zon waktu solat. {len(ZREADY)} zon ada halaman masjid dan surau sendiri di bawah; zon selebihnya belum cukup dipetakan di OpenStreetMap, jadi gunakan carian lokasi."),
         ("Masjid saya tiada dalam senarai. Bagaimana menambahnya?",
          "Tambahkannya di openstreetmap.org (akaun percuma): tandakan sebagai tempat ibadat, agama Islam, dan isi nama rasmi masjid atau surau. Ia akan muncul di sini selepas kemas kini bulanan."),
     ]
     body = hero("Cari Masjid & Surau Terdekat",
-                f"Masjid dan surau berhampiran anda dan di setiap {len(SL.ZONES)} zon waktu solat JAKIM, dengan alamat, peta, arah dan waktu solat rasmi hari ini.",
+                f"Masjid dan surau berhampiran anda dan di {len(ZREADY)} zon waktu solat JAKIM, dengan alamat, peta, arah dan waktu solat rasmi hari ini.",
                 [("Cari Masjid & Surau", None)])
     body += f'''<div class="wrap mn"><div class="ct">
 <section id="kira" class="tool" aria-labelledby="h-kira">
@@ -340,9 +343,9 @@ def build_masjid_pages(ctx):
                          crumbs=[("Cari Masjid & Surau", None)], body=body, faq=hfaq, about=["Masjid", "Surau", "Waktu solat"],
                          itemlist=dict(name="Masjid & surau ikut zon waktu solat JAKIM",
                                        items=[{"@type": "ListItem", "position": i, "name": f"Masjid & surau zon {z}: {short(z)}", "url": SITE + url_of(z)}
-                                              for i, z in enumerate((q[0] for q in SL.ZONES), 1)]),
-                         app=dict(name="Pencari Masjid & Surau", features=["Masjid dan surau terdekat dari lokasi anda", f"Halaman bagi setiap {len(SL.ZONES)} zon waktu solat JAKIM",
+                                              for i, z in enumerate((q[0] for q in SL.ZONES if M.ready(q[0])), 1)]),
+                         app=dict(name="Pencari Masjid & Surau", features=["Masjid dan surau terdekat dari lokasi anda", f"Halaman bagi {len(ZREADY)} zon waktu solat JAKIM",
                                                                           "Pautan arah dan peta", "Waktu solat rasmi JAKIM hari ini"]),
-                         llms=f"Pencari masjid dan surau: carian terdekat dari lokasi (OpenStreetMap/Overpass) dan satu halaman bagi setiap {len(SL.ZONES)} zon JAKIM dengan waktu solat rasmi."))
+                         llms=f"Pencari masjid dan surau: carian terdekat dari lokasi (OpenStreetMap/Overpass) dan satu halaman bagi {len(ZREADY)} zon JAKIM dengan waktu solat rasmi."))
     return pages
 

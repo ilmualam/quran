@@ -497,7 +497,7 @@ ok(pg.errs.length===0,'mengaji no errors '+pg.errs);
   const AH='asmaul-husna/';pg=await open(AH);
   ok(await raw(AH,'#and')===await pg.$eval('#and',e=>e.innerHTML),'asmaul name of day JS == build');
   ok((await pg.$$eval('#anl .anc',a=>a.length))===99&&(await pg.$$eval('#anl .anq a',a=>a.length))>=70,'asmaul 99 cards, Quran refs: '+await pg.$$eval('#anl .anq a',a=>a.length));
-  ok((await pg.getAttribute('#nama-1 .anq a','href'))==='/#surah-1-ayat-3','Ar-Rahman -> Al-Fatihah 3');
+  ok((await pg.getAttribute('#nama-1 .anq a','href'))==='/surah-al-fatihah/#ayat-3','Ar-Rahman -> Al-Fatihah 3');
   await pg.fill('#anq','rezeki');ok((await pg.$$eval('#anl .anc',a=>a.filter(x=>!x.hidden).map(x=>x.querySelector('.anr').textContent))).includes('Ar-Razzaq'),'asmaul search rezeki -> Ar-Razzaq');
   await pg.fill('#anq','');await pg.check('#nama-17 input');await pg.check('#nama-1 input');ok((await pg.textContent('#anp')).startsWith('2 / 99'),'asmaul ticks');
   await pg.reload({waitUntil:'networkidle'});ok(await pg.isChecked('#nama-17 input'),'asmaul ticks persisted');
@@ -529,6 +529,8 @@ await pg.selectOption('#sc','SGR03');await pg.waitForURL(/sgr03-klang-kuala-lang
 ok(pg.errs.length===0,'solat zone no errors '+pg.errs);
 const ZR='waktu-berbuka-puasa/johor/jhr04-batu-pahat-muar-segamat/';pg=await open(ZR);
 ok(await raw(ZR,'#rmt tbody')===await pg.$eval('#rmt tbody',e=>e.innerHTML),'berbuka zone page: imsakiyah JS == build');
+// scroll first and let it settle: newer Chromium clicked beside the link while the page was still moving
+await pg.locator('#szt a[data-zone="JHR02"]').scrollIntoViewIfNeeded();await pg.waitForTimeout(500);
 await pg.click('#szt a[data-zone="JHR02"]');await pg.waitForURL(/jhr02-johor-bahru-kota-tinggi\//);ok(true,'berbuka zone table opens that zone page');
 pg=await open('waktu-berbuka-puasa/johor/');await pg.click('#szt a[data-zone="JHR02"]');await pg.waitForTimeout(300);
 ok(pg.url().includes('/waktu-berbuka-puasa/johor/#zon=JHR02')&&(await pg.inputValue('#rz'))==='JHR02','state page zone click still switches in place');
@@ -537,11 +539,47 @@ ok((await pg.inputValue('#zfs'))==='kedah'&&(await pg.textContent('#zfo')).inclu
 await pg.fill('#zfa','5');await pg.fill('#zfk','0');ok((await pg.textContent('#zfo')).includes('RM45.00'),'zakat fitrah Kedah 5 x RM9 = RM45');
 ok(pg.errs.length===0,'zakat state no errors '+pg.errs);}
 
-// home reader still works from root + reader link from tool page
+// khatam link -> static surah page at that ayah; its "Dengar" button opens the reader there
 pg=await open('jadual-khatam-al-quran/');
-await pg.click('#kt tbody tr:nth-child(2) a');await pg.waitForSelector('dialog.rd[open]');
-await pg.waitForFunction(()=>document.querySelector('#ayat-142'));
-ok(pg.url().endsWith('/#surah-2-ayat-142'),'reader opens from khatam link '+pg.url());
+await pg.click('#kt tbody tr:nth-child(2) a');await pg.waitForURL(/surah-al-baqarah\/#ayat-142$/);
+ok(await pg.isVisible('#ayat-142'),'khatam link opens the static surah page '+pg.url());
+await pg.click('#ayat-142 [data-dengar]');await pg.waitForSelector('dialog.rd[open]');await pg.waitForFunction(()=>document.querySelector('dialog.rd #ayat-142'));
+ok(pg.url().endsWith('/#surah-2-ayat-142'),'Dengar button opens the reader '+pg.url());
+ok(pg.errs.length===0,'reader no errors '+pg.errs);
+// home cards: a crawlable /surah-x/ link that a plain click opens in the reader; Ctrl+click keeps the browser's new tab
+pg=await open('');
+ok((await pg.$$eval('#grid a.m',a=>a.filter(x=>/^\/surah-[a-z0-9-]+\/$/.test(x.getAttribute('href'))).length))===114,'home: 114 path-based surah links');
+await pg.click('#grid li[data-n="36"] a.m');await pg.waitForSelector('dialog.rd[open]');
+ok(pg.url().endsWith('/#surah-36'),'home card opens the reader '+pg.url());
+{const pg2=await open('');const [tab]=await Promise.all([ctx.waitForEvent('page'),pg2.click('#grid li[data-n="36"] a.m',{modifiers:['Control']})]);
+await tab.waitForURL(/surah-yasin\/$/);ok(true,'home card Ctrl+click opens the static page in a new tab');await tab.close();}
+// copy-anchor button
+await ctx.grantPermissions(['clipboard-read','clipboard-write']);
+pg=await open('surah-al-ikhlas/');await pg.click('#ayat-2 .cpa');
+await pg.waitForFunction(()=>navigator.clipboard.readText().then(t=>t.endsWith('/surah-al-ikhlas/#ayat-2')));ok(true,'copy button copies the ayah link');
+ok(pg.errs.length===0,'surah page no errors '+pg.errs);
+// quick-jump pill bar: sticks under the header, marks the section on screen, target not hidden behind the bars
+pg=await open('doa-harian/');
+{const n=await pg.$$eval('.qj a',a=>a.length);const i=n-1;const id=await pg.$eval('.qj li:last-child a',a=>a.hash.slice(1));
+await pg.$eval('.qj li:last-child a',a=>a.click());await pg.waitForFunction(i=>document.querySelectorAll('.qj a')[i].hasAttribute('aria-current'),i);
+const g=await pg.evaluate(id=>({bar:document.querySelector('.qj').getBoundingClientRect(),hd:document.querySelector('header').getBoundingClientRect(),sec:document.getElementById(id).getBoundingClientRect()}),id);
+ok(Math.abs(g.bar.top-g.hd.bottom)<=2,'pill bar sticks under the header ('+g.bar.top+' / '+g.hd.bottom+')');
+ok(g.sec.top>=g.bar.bottom-1,'jump target clears the pill bar ('+g.sec.top+' / '+g.bar.bottom+')');}
+ok((await pg.$$eval('#doa-khusus a',a=>new Set(a.map(x=>x.pathname)).size))>=27,'doa hub lists all 27 doa pages');
+// learning path: progress is read from the tools' own storage
+pg=await open('belajar/');
+await pg.evaluate(()=>['mengaji','iqra','belajar'].forEach(k=>localStorage.removeItem('ilmq:'+k)));await pg.reload({waitUntil:'networkidle'}); // left by the tests above
+ok((await pg.$$('#blg li.now')).length===0&&(await pg.$$eval('.blt',b=>b.every(x=>x.textContent==='Belum bermula'))),'belajar: nothing started yet');
+await pg.click('#blg [data-done="tajwid"]');
+ok(await pg.$eval('#blg li:first-child',l=>l.classList.contains('now'))&&(await pg.textContent('#bln')).startsWith('Langkah seterusnya'),'belajar: next step is marked after a tick');
+await pg.evaluate(()=>localStorage.setItem('ilmq:iqra',JSON.stringify({d:[1,2]})));await pg.reload({waitUntil:'networkidle'});
+ok((await pg.$eval('[data-step="iqra"] .blt',b=>b.textContent)).startsWith('2 / 6')&&(await pg.textContent('[data-done="tajwid"]')).includes('Selesai'),'belajar: progress persisted and read from the Iqra tool');
+ok(pg.errs.length===0,'belajar no errors '+pg.errs);
+// Blogger CTA: a path link plus the audio button
+{const p=await ctx.newPage();await ctx.route('https://www.ilmualam.com/**',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><title>x</title><div class="post-body entry-content"><p>a</p><h2>b</h2></div>'}));
+await p.goto('https://www.ilmualam.com/2025/12/surah-al-ikhlas-rumi.html');await p.addScriptTag({url:B+'assets/js/surah-cta.js'}).catch(async()=>p.addScriptTag({content:(await import('fs')).readFileSync(TOOLS+'../assets/js/surah-cta.js','utf8')}));
+ok((await p.getAttribute('.ilmq-cta__btn','href'))==='https://quran.ilmualam.com/surah-al-ikhlas/'&&await p.isVisible('.ilmq-cta__play'),'CTA links to /surah-al-ikhlas/ with an audio button');
+ok((await p.$$eval('.ilmq-cta a',a=>a.filter(x=>x.hash).length))===0,'CTA has no hash link');await p.close();}
 // nama bayi islam: generator, filter, checker, shortlist, shared link
 pg=await open('nama-bayi-islam/');
 await pg.click('#nbgo');await pg.waitForFunction(()=>document.querySelectorAll('#nbgr li.nbf').length===12);

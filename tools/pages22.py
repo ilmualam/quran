@@ -109,7 +109,7 @@ def build_pages22(ctx):
 {secs_html(explain)}
 <section id="faq" aria-labelledby="h-faq"><h2 id="h-faq">Soalan Lazim: Waktu Imsak</h2>{faq_html(faq)}</section>
 {ad(1)}
-<p class="note">Waktu berbuka, niat puasa dan Lailatul Qadar: <a href="/waktu-berbuka-puasa/">Waktu Berbuka Puasa {yr}</a> · <a href="/nuzul-al-quran/">Nuzul Al-Quran</a> · <a href="/solat-tarawih/">Solat Tarawih</a>.</p>
+<p class="note">Waktu berbuka, niat puasa dan Lailatul Qadar: <a href="/waktu-berbuka-puasa/">Waktu Berbuka Puasa {yr}</a> · <a href="/nuzul-al-quran/">Nuzul Al-Quran</a> · <a href="/solat-sunat/solat-tarawih/">Solat Tarawih</a>.</p>
 <section aria-labelledby="h-rel"><h2 id="h-rel">Alat Lain</h2>{tool_cards(None)}</section>
 </div>
 {side(toc, None)}
@@ -154,7 +154,7 @@ def build_pages22(ctx):
         toc = [("kira", "Jadual imsak"), ("zon", "Semua zon" if many else "Zon")] + [(i, h) for i, h, _ in explain[:2]] + [("faq", "Soalan lazim"), ("negeri", "Negeri lain")]
         body = hero(f"Waktu Imsak {e(name)} {yr}",
                     f"Waktu imsak dan Subuh Ramadan {y}H bagi {'semua ' + str(len(sz)) + ' zon' if many else 'zon ' + capz} di {e(name)}, dengan kiraan detik ke imsak dan alarm sahur.",
-                    [("Waktu Imsak", HUB), (name, None)])
+                    [("Waktu Berbuka Puasa", "waktu-berbuka-puasa/"), ("Waktu Imsak", HUB), (name, None)])
         body += f'''<div class="wrap mn"><div class="ct">
 {tool}
 <section aria-labelledby="h-jwp"><div class="prose">
@@ -184,7 +184,7 @@ def build_pages22(ctx):
         pages.append(dict(path=url, kind="tool", data=False, arabic=True, published=PUB, modified=day.isoformat(), nocache=True,
                           extra_data=f'<script type="application/json" id="rd">{data}</script>',
                           title=title, ogtitle=f"Waktu Imsak {name} {yr}", desc=desc,
-                          crumbs=[("Waktu Imsak", HUB), (name, None)], body=body, faq=faq,
+                          crumbs=[("Waktu Berbuka Puasa", "waktu-berbuka-puasa/"), ("Waktu Imsak", HUB), (name, None)], body=body, faq=faq,
                           about=["Imsak", f"Waktu imsak {name}", name], og=f"waktu-imsak-{slug}", ogcard=(f"Waktu Imsak {name}", f"Ramadan {y}H · {len(sz)} zon JAKIM"),
                           llms=f"Waktu imsak {name}, Ramadan {y}H ({yr}), {len(sz)} zon JAKIM. {cap} ({capz}): imsak {SL.hm(min(im))}–{SL.hm(max(im))}; 1 Ramadan {SL.hm(im[0])}."))
     return pages

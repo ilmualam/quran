@@ -22,6 +22,8 @@ jobs:
         run: python3 tools/validate_quran.py
       - name: Build
         run: SOLAT_DATE="$(TZ=Asia/Kuala_Lumpur date +%F)" python3 tools/build.py
+      - name: Sitemaps, canonicals, breadcrumbs and internal links
+        run: python3 tools/validate_site.py
       - uses: actions/setup-node@v7
         with:
           node-version: "22"

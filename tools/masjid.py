@@ -141,6 +141,17 @@ def load(zone):
     return json.load(open(p, encoding="utf8")) if os.path.exists(p) else None
 
 
+def ready(zone):
+    """True once the zone has enough synced mosques for a page of its own; until then it is noindex and nothing links to it."""
+    d = load(zone)
+    return bool(d) and sum(len(t["m"]) for t in d["towns"]) + len(d["near"]) >= 3
+
+
+def page_url(zone):
+    """The zone page, or the finder hub (live search by location) while the zone is not ready()."""
+    return f"/cari-masjid/{ZONEINFO[zone][0]}/" if ready(zone) else "/cari-masjid/"
+
+
 def osm_url(ref):
     t = {"n": "node", "w": "way", "r": "relation"}[ref[0]]
     return f"https://www.openstreetmap.org/{t}/{ref[1:]}"
